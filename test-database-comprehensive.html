@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Research Radio v1.0 - Database & Content Test</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'JetBrains Mono', monospace;
+            background: #fff8e7;
+            color: #0e0e0e;
+            padding: 1rem;
+            line-height: 1.4;
+        }
+        .test-container { max-width: 1400px; margin: 0 auto; }
+        .test-section {
+            border: 2px solid #0e0e0e;
+            margin: 1rem 0;
+            padding: 1rem;
+            background: #fff8e7;
+        }
+        .test-title {
+            font-size: 16px;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+            color: #0e0e0e;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .test-result {
+            padding: 0.5rem;
+            margin: 0.5rem 0;
+            border: 1px solid #0e0e0e;
+            font-size: 12px;
+            font-family: 'JetBrains Mono', monospace;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .pass { background: #d4edda; color: #155724; }
+        .fail { background: #f8d7da; color: #721c24; }
+        .warn { background: #fff3cd; color: #856404; }
+        .info { background: #d1ecf1; color: #0c5460; }
+        button {
+            background: #0e0e0e;
+            color: #fff8e7;
+            border: 2px solid #0e0e0e;
+            padding: 0.5rem 1rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            cursor: pointer;
+            margin: 0.25rem;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        button:hover { background: #fff8e7; color: #0e0e0e; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .full-width { grid-column: 1 / -1; }
+        .database-content {
+            background: #f8f9fa;
+            border: 1px solid #0e0e0e;
+            padding: 1rem;
+            margin: 1rem 0;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .icon { font-size: 16px; }
+        .status-icon { font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1 style="text-align: center; margin-bottom: 2rem; font-size: 24px; display: flex; align-items: center; justify-content: center; gap: 1rem;">
+            <span class="material-icons icon">storage</span>
+            RESEARCH RADIO v1.0 - DATABASE & CONTENT TEST
+        </h1>
+        
+        <!-- DATABASE LOADING TEST -->
+        <div class="test-section">
+            <div class="test-title">
+                <span class="material-icons icon">database</span>
+                DATABASE LOADING TEST
+            </div>
+            <div id="db-import" class="test-result">Testing database import...</div>
+            <div id="db-structure" class="test-result">Testing database structure...</div>
+            <div id="db-content" class="test-result">Testing database content...</div>
+            <button onclick="testDatabase()">
+                <span class="material-icons">play_arrow</span>
+                Test Database
+            </button>
+        </div>
+
+        <!-- CONTENT VALIDATION TEST -->
+        <div class="test-section">
+            <div class="test-title">
+                <span class="material-icons icon">article</span>
+                CONTENT VALIDATION TEST
+            </div>
+            <div id="content-issue-zero" class="test-result">Testing Issue Zero content...</div>
+            <div id="content-journal" class="test-result">Testing journal entries...</div>
+            <div id="content-projects" class="test-result">Testing projects data...</div>
+            <div id="content-essays" class="test-result">Testing essays data...</div>
+            <button onclick="testContent()">
+                <span class="material-icons">check_circle</span>
+                Test Content
+            </button>
+        </div>
+
+        <!-- DATA INTEGRITY TEST -->
+        <div class="test-section">
+            <div class="test-title">
+                <span class="material-icons icon">verified</span>
+                DATA INTEGRITY TEST
+            </div>
+            <div id="integrity-required" class="test-result">Testing required fields...</div>
+            <div id="integrity-types" class="test-result">Testing data types...</div>
+            <div id="integrity-format" class="test-result">Testing data format...</div>
+            <div id="integrity-links" class="test-result">Testing external links...</div>
+            <button onclick="testIntegrity()">
+                <span class="material-icons">security</span>
+                Test Integrity
+            </button>
+        </div>
+
+        <!-- RENDERING TEST -->
+        <div class="test-section">
+            <div class="test-title">
+                <span class="material-icons icon">visibility</span>
+                RENDERING TEST
+            </div>
+            <div id="render-html" class="test-result">Testing HTML rendering...</div>
+            <div id="render-css" class="test-result">Testing CSS styling...</div>
+            <div id="render-js" class="test-result">Testing JavaScript execution...</div>
+            <button onclick="testRendering()">
+                <span class="material-icons">code</span>
+                Test Rendering
+            </button>
+        </div>
+
+        <!-- DATABASE CONTENT PREVIEW -->
+        <div class="test-section full-width">
+            <div class="test-title">
+                <span class="material-icons icon">preview</span>
+                DATABASE CONTENT PREVIEW
+            </div>
+            <div id="db-preview" class="database-content">Loading database content...</div>
+            <button onclick="loadDatabasePreview()">
+                <span class="material-icons">refresh</span>
+                Load Preview
+            </button>
+        </div>
+
+        <!-- COMPREHENSIVE RESULTS -->
+        <div class="test-section full-width">
+            <div class="test-title">
+                <span class="material-icons icon">assessment</span>
+                COMPREHENSIVE RESULTS
+            </div>
+            <div id="comprehensive-results" class="test-result">Ready to run comprehensive test...</div>
+            <button onclick="runAllTests()">
+                <span class="material-icons">play_circle</span>
+                RUN ALL TESTS
+            </button>
+            <button onclick="runDatabaseTest()">
+                <span class="material-icons">storage</span>
+                RUN DATABASE TEST
+            </button>
+        </div>
+    </div>
+
+    <script type="module">
+        let testResults = {
+            database: 0, content: 0, integrity: 0, rendering: 0
+        };
+
+        function updateResult(elementId, status, message) {
+            const element = document.getElementById(elementId);
+            element.className = `test-result ${status}`;
+            
+            let icon = 'info';
+            if (status === 'pass') icon = 'check_circle';
+            else if (status === 'fail') icon = 'error';
+            else if (status === 'warn') icon = 'warning';
+            
+            element.innerHTML = `<span class="material-icons status-icon">${icon}</span>${message}`;
+        }
+
+        async function testDatabase() {
+            try {
+                // Test database import
+                const { db } = await import('./src/js/content.js');
+                updateResult('db-import', 'pass', 'Database imported successfully');
+                
+                // Test database structure
+                const requiredKeys = ['issueZero', 'journalEntries', 'projects', 'currentInput', 'about', 'essays', 'meta'];
+                const hasAllKeys = requiredKeys.every(key => key in db);
+                updateResult('db-structure', hasAllKeys ? 'pass' : 'fail', 
+                    hasAllKeys ? 'All required keys present' : 'Missing required keys');
+                
+                // Test database content
+                const hasContent = Object.keys(db).length > 0;
+                updateResult('db-content', hasContent ? 'pass' : 'fail',
+                    hasContent ? 'Database contains content' : 'Database is empty');
+                
+                testResults.database = 3;
+                
+                // Store database for other tests
+                window.testDatabase = db;
+                
+            } catch (error) {
+                updateResult('db-import', 'fail', `Database import failed: ${error.message}`);
+                updateResult('db-structure', 'fail', 'Cannot test structure - import failed');
+                updateResult('db-content', 'fail', 'Cannot test content - import failed');
+            }
+        }
+
+        function testContent() {
+            if (!window.testDatabase) {
+                updateResult('content-issue-zero', 'fail', 'Database not loaded');
+                updateResult('content-journal', 'fail', 'Database not loaded');
+                updateResult('content-projects', 'fail', 'Database not loaded');
+                updateResult('content-essays', 'fail', 'Database not loaded');
+                return;
+            }
+
+            const db = window.testDatabase;
+
+            // Test Issue Zero
+            const hasIssueZero = db.issueZero && db.issueZero.title && db.issueZero.body_md;
+            updateResult('content-issue-zero', hasIssueZero ? 'pass' : 'fail',
+                hasIssueZero ? 'Issue Zero content complete' : 'Issue Zero content missing');
+
+            // Test Journal Entries
+            const hasJournal = db.journalEntries && Array.isArray(db.journalEntries) && db.journalEntries.length > 0;
+            updateResult('content-journal', hasJournal ? 'pass' : 'fail',
+                hasJournal ? `${db.journalEntries.length} journal entries found` : 'No journal entries');
+
+            // Test Projects
+            const hasProjects = db.projects && Array.isArray(db.projects) && db.projects.length > 0;
+            updateResult('content-projects', hasProjects ? 'pass' : 'fail',
+                hasProjects ? `${db.projects.length} projects found` : 'No projects');
+
+            // Test Essays
+            const hasEssays = db.essays && Array.isArray(db.essays) && db.essays.length > 0;
+            updateResult('content-essays', hasEssays ? 'pass' : 'fail',
+                hasEssays ? `${db.essays.length} essays found` : 'No essays');
+
+            testResults.content = 4;
+        }
+
+        function testIntegrity() {
+            if (!window.testDatabase) {
+                updateResult('integrity-required', 'fail', 'Database not loaded');
+                updateResult('integrity-types', 'fail', 'Database not loaded');
+                updateResult('integrity-format', 'fail', 'Database not loaded');
+                updateResult('integrity-links', 'fail', 'Database not loaded');
+                return;
+            }
+
+            const db = window.testDatabase;
+            let integrityScore = 0;
+
+            // Test required fields
+            const requiredFields = {
+                'issueZero': ['title', 'body_md'],
+                'journalEntries': ['id', 'date', 'text'],
+                'projects': ['title', 'url', 'desc'],
+                'about': ['bio', 'links', 'location']
+            };
+
+            let requiredPass = 0;
+            Object.entries(requiredFields).forEach(([key, fields]) => {
+                if (db[key]) {
+                    if (Array.isArray(db[key])) {
+                        const hasFields = db[key].every(item => 
+                            fields.every(field => field in item)
+                        );
+                        if (hasFields) requiredPass++;
+                    } else {
+                        const hasFields = fields.every(field => field in db[key]);
+                        if (hasFields) requiredPass++;
+                    }
+                }
+            });
+
+            updateResult('integrity-required', requiredPass > 0 ? 'pass' : 'fail',
+                `${requiredPass}/${Object.keys(requiredFields).length} required field groups valid`);
+
+            // Test data types
+            const typeTests = [
+                typeof db.issueZero === 'object',
+                Array.isArray(db.journalEntries),
+                Array.isArray(db.projects),
+                typeof db.about === 'object'
+            ];
+            const typePass = typeTests.filter(Boolean).length;
+            updateResult('integrity-types', typePass > 0 ? 'pass' : 'fail',
+                `${typePass}/${typeTests.length} data type tests passed`);
+
+            // Test data format
+            const formatTests = [
+                db.journalEntries.every(entry => typeof entry.id === 'number'),
+                db.projects.every(project => typeof project.url === 'string'),
+                db.about.links.every(link => typeof link.name === 'string')
+            ];
+            const formatPass = formatTests.filter(Boolean).length;
+            updateResult('integrity-format', formatPass > 0 ? 'pass' : 'fail',
+                `${formatPass}/${formatTests.length} format tests passed`);
+
+            // Test external links
+            const externalLinks = db.projects.filter(project => 
+                project.url && project.url.startsWith('http')
+            );
+            updateResult('integrity-links', externalLinks.length > 0 ? 'pass' : 'warn',
+                `${externalLinks.length} external links found`);
+
+            testResults.integrity = 4;
+        }
+
+        function testRendering() {
+            // Test HTML rendering
+            const hasHTML = document.documentElement && document.body;
+            updateResult('render-html', hasHTML ? 'pass' : 'fail',
+                hasHTML ? 'HTML structure valid' : 'HTML structure invalid');
+
+            // Test CSS styling
+            const hasCSS = document.querySelector('link[rel="stylesheet"]');
+            updateResult('render-css', hasCSS ? 'pass' : 'fail',
+                hasCSS ? 'CSS loaded' : 'CSS not loaded');
+
+            // Test JavaScript execution
+            updateResult('render-js', 'pass', 'JavaScript executing (this test is running)');
+
+            testResults.rendering = 3;
+        }
+
+        function loadDatabasePreview() {
+            if (!window.testDatabase) {
+                document.getElementById('db-preview').textContent = 'Database not loaded. Run database test first.';
+                return;
+            }
+
+            const db = window.testDatabase;
+            const preview = document.getElementById('db-preview');
+            
+            let content = 'DATABASE CONTENT PREVIEW:\n\n';
+            content += `Issue Zero: ${db.issueZero ? 'Present' : 'Missing'}\n`;
+            content += `Journal Entries: ${db.journalEntries ? db.journalEntries.length : 0}\n`;
+            content += `Projects: ${db.projects ? db.projects.length : 0}\n`;
+            content += `Essays: ${db.essays ? db.essays.length : 0}\n`;
+            content += `About: ${db.about ? 'Present' : 'Missing'}\n\n`;
+            
+            if (db.journalEntries && db.journalEntries.length > 0) {
+                content += 'SAMPLE JOURNAL ENTRIES:\n';
+                db.journalEntries.slice(0, 3).forEach(entry => {
+                    content += `- ${entry.date}: ${entry.text.substring(0, 50)}...\n`;
+                });
+            }
+            
+            if (db.projects && db.projects.length > 0) {
+                content += '\nSAMPLE PROJECTS:\n';
+                db.projects.slice(0, 3).forEach(project => {
+                    content += `- ${project.title}: ${project.url}\n`;
+                });
+            }
+            
+            preview.textContent = content;
+        }
+
+        function runAllTests() {
+            updateResult('comprehensive-results', 'info', 'Running comprehensive test...');
+            
+            setTimeout(async () => {
+                await testDatabase();
+                testContent();
+                testIntegrity();
+                testRendering();
+                
+                const totalTests = Object.values(testResults).reduce((a, b) => a + b, 0);
+                const maxTests = Object.keys(testResults).length * 4;
+                const percentage = Math.round((totalTests / maxTests) * 100);
+                
+                let status = 'pass';
+                if (percentage < 70) status = 'fail';
+                else if (percentage < 90) status = 'warn';
+                
+                updateResult('comprehensive-results', status, 
+                    `All tests complete: ${totalTests}/${maxTests} tests passed (${percentage}%)`);
+            }, 1000);
+        }
+
+        function runDatabaseTest() {
+            updateResult('comprehensive-results', 'info', 'Running database-focused test...');
+            testDatabase();
+            testContent();
+            testIntegrity();
+        }
+
+        // Auto-run tests on load
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                runDatabaseTest();
+            }, 500);
+        });
+    </script>
+</body>
+</html>

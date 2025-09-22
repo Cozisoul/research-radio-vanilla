@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Research Radio - Final Comprehensive Test</title>
+    <link rel="stylesheet" href="./src/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        .test-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            font-family: 'Inter', sans-serif;
+        }
+        .test-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 2px solid #0e0e0e;
+            background: #fff8e7;
+        }
+        .test-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            color: #0e0e0e;
+        }
+        .test-result {
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 4px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+        }
+        .test-pass {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .test-fail {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .test-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        .test-button {
+            background: #0e0e0e;
+            color: #fff8e7;
+            border: none;
+            padding: 10px 20px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            text-transform: uppercase;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .test-button:hover {
+            background: #0000FF;
+        }
+        .live-preview {
+            width: 100%;
+            height: 600px;
+            border: 2px solid #0e0e0e;
+            margin-top: 20px;
+        }
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        .status-pass { background: #28a745; }
+        .status-fail { background: #dc3545; }
+        .status-info { background: #17a2b8; }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>Research Radio v1.0 - Final Comprehensive Test</h1>
+        <p>Testing all functionality with updated database and TMM-OS V5.1 structure</p>
+
+        <!-- Database Test -->
+        <div class="test-section">
+            <h2 class="test-title">Database Content Test</h2>
+            <div id="database-results"></div>
+            <button class="test-button" onclick="testDatabase()">Test Database</button>
+        </div>
+
+        <!-- HTML Structure Test -->
+        <div class="test-section">
+            <h2 class="test-title">HTML Structure Test</h2>
+            <div id="html-results"></div>
+            <button class="test-button" onclick="testHTMLStructure()">Test HTML</button>
+        </div>
+
+        <!-- CSS Loading Test -->
+        <div class="test-section">
+            <h2 class="test-title">CSS Loading Test</h2>
+            <div id="css-results"></div>
+            <button class="test-button" onclick="testCSS()">Test CSS</button>
+        </div>
+
+        <!-- JavaScript Functionality Test -->
+        <div class="test-section">
+            <h2 class="test-title">JavaScript Functionality Test</h2>
+            <div id="js-results"></div>
+            <button class="test-button" onclick="testJavaScript()">Test JavaScript</button>
+        </div>
+
+        <!-- Responsive Design Test -->
+        <div class="test-section">
+            <h2 class="test-title">Responsive Design Test</h2>
+            <div id="responsive-results"></div>
+            <button class="test-button" onclick="testResponsive()">Test Responsive</button>
+        </div>
+
+        <!-- Live Application Test -->
+        <div class="test-section">
+            <h2 class="test-title">Live Application Test</h2>
+            <div id="live-results"></div>
+            <button class="test-button" onclick="testLiveApp()">Test Live App</button>
+            <iframe id="live-preview" class="live-preview" src="index.html" style="display: none;"></iframe>
+        </div>
+
+        <!-- Performance Test -->
+        <div class="test-section">
+            <h2 class="test-title">Performance Test</h2>
+            <div id="performance-results"></div>
+            <button class="test-button" onclick="testPerformance()">Test Performance</button>
+        </div>
+    </div>
+
+    <script>
+        // Test Database Content
+        async function testDatabase() {
+            const results = document.getElementById('database-results');
+            results.innerHTML = '<div class="test-info">Testing database content...</div>';
+            
+            try {
+                const response = await fetch('./src/js/content.js');
+                const text = await response.text();
+                
+                const tests = [
+                    {
+                        name: 'Database file loads',
+                        test: () => text.includes('export const db'),
+                        result: text.includes('export const db')
+                    },
+                    {
+                        name: 'Issue Zero content present',
+                        test: () => text.includes('The Observer\'s Toolbox'),
+                        result: text.includes('The Observer\'s Toolbox')
+                    },
+                    {
+                        name: 'Journal entries present',
+                        test: () => text.includes('Building Research Radio'),
+                        result: text.includes('Building Research Radio')
+                    },
+                    {
+                        name: 'Projects present',
+                        test: () => text.includes('TMM-OS'),
+                        result: text.includes('TMM-OS')
+                    },
+                    {
+                        name: 'Current input present',
+                        test: () => text.includes('Breaking Disciplines'),
+                        result: text.includes('Breaking Disciplines')
+                    },
+                    {
+                        name: 'Essays present',
+                        test: () => text.includes('systematic-poetic'),
+                        result: text.includes('systematic-poetic')
+                    }
+                ];
+                
+                let html = '';
+                tests.forEach(test => {
+                    const status = test.result ? 'pass' : 'fail';
+                    const indicator = test.result ? 'status-pass' : 'status-fail';
+                    html += `<div class="test-result test-${status}">
+                        <span class="status-indicator ${indicator}"></span>
+                        ${test.name}: ${test.result ? 'PASS' : 'FAIL'}
+                    </div>`;
+                });
+                
+                results.innerHTML = html;
+            } catch (error) {
+                results.innerHTML = `<div class="test-result test-fail">Database test failed: ${error.message}</div>`;
+            }
+        }
+
+        // Test HTML Structure
+        function testHTMLStructure() {
+            const results = document.getElementById('html-results');
+            results.innerHTML = '<div class="test-info">Testing HTML structure...</div>';
+            
+            const tests = [
+                {
+                    name: 'DOCTYPE is html5',
+                    test: () => document.doctype && document.doctype.name === 'html'
+                },
+                {
+                    name: 'Language is en-ZA',
+                    test: () => document.documentElement.lang === 'en-ZA'
+                },
+                {
+                    name: 'Viewport meta tag present',
+                    test: () => document.querySelector('meta[name="viewport"]') !== null
+                },
+                {
+                    name: 'Site wrapper exists',
+                    test: () => document.getElementById('site-wrapper') !== null
+                },
+                {
+                    name: 'OS shell exists',
+                    test: () => document.getElementById('os-shell') !== null
+                },
+                {
+                    name: 'Hub exists',
+                    test: () => document.getElementById('hub') !== null
+                },
+                {
+                    name: 'Journal list exists',
+                    test: () => document.getElementById('journalList') !== null
+                },
+                {
+                    name: 'Project list exists',
+                    test: () => document.getElementById('projectList') !== null
+                },
+                {
+                    name: 'Current list exists',
+                    test: () => document.getElementById('currentList') !== null
+                },
+                {
+                    name: 'Essays list exists',
+                    test: () => document.getElementById('essays-list') !== null
+                },
+                {
+                    name: 'Modal exists',
+                    test: () => document.getElementById('unifiedModal') !== null
+                },
+                {
+                    name: 'Footer exists',
+                    test: () => document.querySelector('footer') !== null
+                }
+            ];
+            
+            let html = '';
+            tests.forEach(test => {
+                const result = test.test();
+                const status = result ? 'pass' : 'fail';
+                const indicator = result ? 'status-pass' : 'status-fail';
+                html += `<div class="test-result test-${status}">
+                    <span class="status-indicator ${indicator}"></span>
+                    ${test.name}: ${result ? 'PASS' : 'FAIL'}
+                </div>`;
+            });
+            
+            results.innerHTML = html;
+        }
+
+        // Test CSS Loading
+        function testCSS() {
+            const results = document.getElementById('css-results');
+            results.innerHTML = '<div class="test-info">Testing CSS loading...</div>';
+            
+            const tests = [
+                {
+                    name: 'CSS file loads',
+                    test: () => {
+                        const links = document.querySelectorAll('link[rel="stylesheet"]');
+                        return Array.from(links).some(link => link.href.includes('style.css'));
+                    }
+                },
+                {
+                    name: 'CSS custom properties defined',
+                    test: () => {
+                        const rootStyles = getComputedStyle(document.documentElement);
+                        return rootStyles.getPropertyValue('--bg') !== '';
+                    }
+                },
+                {
+                    name: 'Font families loaded',
+                    test: () => {
+                        const bodyStyles = getComputedStyle(document.body);
+                        return bodyStyles.fontFamily.includes('Inter');
+                    }
+                },
+                {
+                    name: 'Grid layout applied',
+                    test: () => {
+                        const hub = document.getElementById('hub');
+                        if (!hub) return false;
+                        const hubStyles = getComputedStyle(hub);
+                        return hubStyles.display === 'grid' || hubStyles.display === 'block';
+                    }
+                },
+                {
+                    name: 'Modal styles applied',
+                    test: () => {
+                        const modal = document.getElementById('unifiedModal');
+                        if (!modal) return false;
+                        const modalStyles = getComputedStyle(modal);
+                        return modalStyles.position === 'fixed';
+                    }
+                }
+            ];
+            
+            let html = '';
+            tests.forEach(test => {
+                const result = test.test();
+                const status = result ? 'pass' : 'fail';
+                const indicator = result ? 'status-pass' : 'status-fail';
+                html += `<div class="test-result test-${status}">
+                    <span class="status-indicator ${indicator}"></span>
+                    ${test.name}: ${result ? 'PASS' : 'FAIL'}
+                </div>`;
+            });
+            
+            results.innerHTML = html;
+        }
+
+        // Test JavaScript Functionality
+        async function testJavaScript() {
+            const results = document.getElementById('js-results');
+            results.innerHTML = '<div class="test-info">Testing JavaScript functionality...</div>';
+            
+            try {
+                // Test if main.js loads
+                const response = await fetch('./src/js/main.js');
+                const jsText = await response.text();
+                
+                const tests = [
+                    {
+                        name: 'Main.js loads',
+                        test: () => jsText.includes('Research Radio'),
+                        result: jsText.includes('Research Radio')
+                    },
+                    {
+                        name: 'Database import present',
+                        test: () => jsText.includes('import { db }'),
+                        result: jsText.includes('import { db }')
+                    },
+                    {
+                        name: 'Render functions present',
+                        test: () => jsText.includes('renderJournalEntries'),
+                        result: jsText.includes('renderJournalEntries')
+                    },
+                    {
+                        name: 'Event listeners present',
+                        test: () => jsText.includes('addEventListener'),
+                        result: jsText.includes('addEventListener')
+                    },
+                    {
+                        name: 'Modal functions present',
+                        test: () => jsText.includes('openEssayModal'),
+                        result: jsText.includes('openEssayModal')
+                    }
+                ];
+                
+                let html = '';
+                tests.forEach(test => {
+                    const status = test.result ? 'pass' : 'fail';
+                    const indicator = test.result ? 'status-pass' : 'status-fail';
+                    html += `<div class="test-result test-${status}">
+                        <span class="status-indicator ${indicator}"></span>
+                        ${test.name}: ${test.result ? 'PASS' : 'FAIL'}
+                    </div>`;
+                });
+                
+                results.innerHTML = html;
+            } catch (error) {
+                results.innerHTML = `<div class="test-result test-fail">JavaScript test failed: ${error.message}</div>`;
+            }
+        }
+
+        // Test Responsive Design
+        function testResponsive() {
+            const results = document.getElementById('responsive-results');
+            results.innerHTML = '<div class="test-info">Testing responsive design...</div>';
+            
+            const tests = [
+                {
+                    name: 'Viewport meta tag present',
+                    test: () => {
+                        const viewport = document.querySelector('meta[name="viewport"]');
+                        return viewport && viewport.content.includes('width=device-width');
+                    }
+                },
+                {
+                    name: 'CSS Grid responsive',
+                    test: () => {
+                        const hub = document.getElementById('hub');
+                        if (!hub) return false;
+                        const hubStyles = getComputedStyle(hub);
+                        return hubStyles.display === 'grid' || hubStyles.display === 'block';
+                    }
+                },
+                {
+                    name: 'Font scaling works',
+                    test: () => {
+                        const bodyStyles = getComputedStyle(document.body);
+                        return bodyStyles.fontSize !== '';
+                    }
+                },
+                {
+                    name: 'Flexbox used for footer',
+                    test: () => {
+                        const footer = document.querySelector('footer');
+                        if (!footer) return false;
+                        const footerStyles = getComputedStyle(footer);
+                        return footerStyles.display === 'flex';
+                    }
+                }
+            ];
+            
+            let html = '';
+            tests.forEach(test => {
+                const result = test.test();
+                const status = result ? 'pass' : 'fail';
+                const indicator = result ? 'status-pass' : 'status-fail';
+                html += `<div class="test-result test-${status}">
+                    <span class="status-indicator ${indicator}"></span>
+                    ${test.name}: ${result ? 'PASS' : 'FAIL'}
+                </div>`;
+            });
+            
+            results.innerHTML = html;
+        }
+
+        // Test Live Application
+        function testLiveApp() {
+            const results = document.getElementById('live-results');
+            const preview = document.getElementById('live-preview');
+            
+            results.innerHTML = '<div class="test-info">Loading live application...</div>';
+            preview.style.display = 'block';
+            
+            setTimeout(() => {
+                try {
+                    const iframe = preview.contentWindow || preview.contentDocument;
+                    if (iframe && iframe.document) {
+                        const tests = [
+                            {
+                                name: 'Application loads',
+                                test: () => iframe.document.getElementById('site-wrapper') !== null
+                            },
+                            {
+                                name: 'Content renders',
+                                test: () => iframe.document.getElementById('journalList') !== null
+                            },
+                            {
+                                name: 'CSS applied',
+                                test: () => {
+                                    const body = iframe.document.body;
+                                    const styles = iframe.getComputedStyle(body);
+                                    return styles.fontFamily.includes('Inter');
+                                }
+                            }
+                        ];
+                        
+                        let html = '';
+                        tests.forEach(test => {
+                            const result = test.test();
+                            const status = result ? 'pass' : 'fail';
+                            const indicator = result ? 'status-pass' : 'status-fail';
+                            html += `<div class="test-result test-${status}">
+                                <span class="status-indicator ${indicator}"></span>
+                                ${test.name}: ${result ? 'PASS' : 'FAIL'}
+                            </div>`;
+                        });
+                        
+                        results.innerHTML = html;
+                    } else {
+                        results.innerHTML = '<div class="test-result test-fail">Cannot access iframe content</div>';
+                    }
+                } catch (error) {
+                    results.innerHTML = `<div class="test-result test-fail">Live app test failed: ${error.message}</div>`;
+                }
+            }, 2000);
+        }
+
+        // Test Performance
+        function testPerformance() {
+            const results = document.getElementById('performance-results');
+            results.innerHTML = '<div class="test-info">Testing performance...</div>';
+            
+            const startTime = performance.now();
+            
+            // Test DOM query performance
+            const domStart = performance.now();
+            const elements = document.querySelectorAll('*');
+            const domEnd = performance.now();
+            const domTime = domEnd - domStart;
+            
+            // Test CSS computation performance
+            const cssStart = performance.now();
+            const bodyStyles = getComputedStyle(document.body);
+            const cssEnd = performance.now();
+            const cssTime = cssEnd - cssStart;
+            
+            const endTime = performance.now();
+            const totalTime = endTime - startTime;
+            
+            const tests = [
+                {
+                    name: 'Total test time',
+                    result: totalTime < 100,
+                    value: `${totalTime.toFixed(2)}ms`
+                },
+                {
+                    name: 'DOM query time',
+                    result: domTime < 10,
+                    value: `${domTime.toFixed(2)}ms`
+                },
+                {
+                    name: 'CSS computation time',
+                    result: cssTime < 5,
+                    value: `${cssTime.toFixed(2)}ms`
+                },
+                {
+                    name: 'Elements count',
+                    result: elements.length > 0,
+                    value: `${elements.length} elements`
+                }
+            ];
+            
+            let html = '';
+            tests.forEach(test => {
+                const status = test.result ? 'pass' : 'fail';
+                const indicator = test.result ? 'status-pass' : 'status-fail';
+                html += `<div class="test-result test-${status}">
+                    <span class="status-indicator ${indicator}"></span>
+                    ${test.name}: ${test.result ? 'PASS' : 'FAIL'} (${test.value})
+                </div>`;
+            });
+            
+            results.innerHTML = html;
+        }
+
+        // Run all tests on load
+        window.addEventListener('load', () => {
+            testDatabase();
+            testHTMLStructure();
+            testCSS();
+            testJavaScript();
+            testResponsive();
+            testPerformance();
+        });
+    </script>
+</body>
+</html>

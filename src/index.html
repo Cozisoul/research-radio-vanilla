@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Research Radio - The Digital Platform</title>
+    <meta name="description" content="A digital journal of transdisciplinary practice by Thapelo Madiba Masebe">
+    <meta name="author" content="Thapelo Madiba Masebe">
+    
+    <!-- Open Graph Meta Tags -->
+    <meta property="og:title" content="Research Radio - The Digital Platform">
+    <meta property="og:description" content="A digital journal of transdisciplinary practice">
+    <meta property="og:image" content="./src/assets/images/og-preview.png">
+    <meta property="og:url" content="https://cozisoul.github.io/research-radio">
+    <meta property="og:type" content="website">
+    
+    <!-- Twitter Card Meta Tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Research Radio - The Digital Platform">
+    <meta name="twitter:description" content="A digital journal of transdisciplinary practice">
+    <meta name="twitter:image" content="./src/assets/images/og-preview.png">
+    
+    <!-- Preload Critical Fonts -->
+    <link rel="preload" href="./src/assets/fonts/general-sans/GeneralSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="./src/assets/fonts/satoshi/Satoshi-Regular.woff2" as="font" type="font/woff2" crossorigin>
+    
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="./src/css/style.css">
+    
+    <!-- Skip to Content Link for Accessibility -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+</head>
+<body>
+    <!-- Issue Zero - The Landing Article -->
+    <article id="issue-zero" class="issue-zero">
+        <header class="issue-header">
+            <h1 class="issue-title">The Observer's Toolbox</h1>
+            <div class="issue-meta">
+                <span class="issue-number">Issue Zero</span>
+                <span class="issue-date">2025</span>
+            </div>
+        </header>
+        
+        <main class="issue-content">
+            <div class="issue-body">
+                <p class="lead">This is the laboratory. A space for systematic-poetic inquiry into the unseen patterns of data, memory, and identity. The work here embraces material honesty, using the fundamental elements of the web—HTML for structure, CSS for form, and JavaScript for behavior—as a deliberate act. It is an architecture of ideas, built with its own scaffolding exposed.</p>
+                
+                <p>We reject trends in favor of principles. The system is the aesthetic. In a digital landscape saturated with abstraction layers, frameworks, and pre-packaged solutions, choosing to build with the raw material is a statement. It is a commitment to understanding the medium from its first principles, to shaping it with intention rather than borrowing its form. This is the /Office/ at work: precise, structured, and legible.</p>
+                
+                <p>This approach is not an argument against complexity, but a demand for intentionality. The grid provides order, the typography provides a voice, and the color codes information. Every element serves a purpose, creating a calm, reflective space for deep engagement. This is not a platform of distraction; it is a platform for focused thought. Within this systematic container, the "Studio" finds its freedom.</p>
+                
+                <p>The observer's toolbox is not just a collection of tools—it's a methodology. It's the systematic approach to understanding complex systems, the poetic interpretation of data, and the disciplined practice of making the invisible visible. Here, we document not just what we build, but how we think about building it.</p>
+                
+                <p>This is Research Radio. Welcome to the laboratory.</p>
+            </div>
+            
+            <div class="issue-actions">
+                <button id="explore-btn" class="explore-btn" aria-label="Explore the Research Radio Hub">
+                    <span class="btn-text">Explore the Hub</span>
+                    <svg class="btn-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M5 12H19M19 12L12 5M19 12L12 19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+            </div>
+        </main>
+    </article>
+
+    <!-- The Hub - Main Content Area (Hidden Initially) -->
+    <main id="main-content" class="hub" style="display: none;">
+        <header class="hub-header">
+            <h1 class="hub-title">Research Radio</h1>
+            <nav class="hub-nav">
+                <button class="nav-btn active" data-section="journal">Journal</button>
+                <button class="nav-btn" data-section="projects">Projects</button>
+                <button class="nav-btn" data-section="current">Current Input</button>
+                <button class="nav-btn" data-section="about">About</button>
+            </nav>
+        </header>
+
+        <div class="hub-content">
+            <!-- Journal Section -->
+            <section id="journal-section" class="content-section active">
+                <h2 class="section-title">Journal Entries</h2>
+                <div id="journal-entries" class="entries-grid">
+                    <!-- Journal entries will be populated by JavaScript -->
+                </div>
+            </section>
+
+            <!-- Projects Section -->
+            <section id="projects-section" class="content-section">
+                <h2 class="section-title">Projects & Works in Progress</h2>
+                <div id="projects-grid" class="projects-grid">
+                    <!-- Projects will be populated by JavaScript -->
+                </div>
+            </section>
+
+            <!-- Current Input Section -->
+            <section id="current-section" class="content-section">
+                <h2 class="section-title">Current Input</h2>
+                <div id="current-input" class="current-content">
+                    <!-- Current input will be populated by JavaScript -->
+                </div>
+            </section>
+
+            <!-- About Section -->
+            <section id="about-section" class="content-section">
+                <h2 class="section-title">About</h2>
+                <div id="about-content" class="about-content">
+                    <!-- About content will be populated by JavaScript -->
+                </div>
+            </section>
+        </div>
+
+        <!-- Interactive Modules -->
+        <div class="interactive-modules">
+            <div class="module-container">
+                <h3 class="module-title">P5.js Experiments</h3>
+                <div id="p5-container" class="p5-canvas">
+                    <!-- P5.js canvas will be inserted here -->
+                </div>
+            </div>
+            
+            <div class="module-container">
+                <h3 class="module-title">Space Impact Game</h3>
+                <div id="game-container" class="game-iframe">
+                    <!-- Game iframe will be inserted here -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Scripts -->
+    <!-- P5.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js"></script>
+    <script type="module" src="./src/js/main.js"></script>
+    <script type="module" src="./src/js/p5-modules.js"></script>
+</body>
+</html>

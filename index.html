@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en-ZA">
+  <head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Research Radio</title>
+  <meta name="description" content="A laboratory for systematic-poetic inquiry." />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="alternate icon" href="favicon.ico">
+  
+  <!-- Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+  <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-XXXXXXXXXX', {
+          'anonymize_ip': true,
+          'cookie_flags': 'SameSite=None;Secure'
+      });
+  </script>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Google Icons -->
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="./src/css/style.css">
+  
+  <!-- Marked.js for markdown parsing -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  </head>
+<body data-view="hub">
+
+  <div id="site-wrapper">
+    <div id="os-shell">
+      <header class="site-header">
+        <div class="header-content">
+          <div class="header-left">
+            <p class="annotation">*TMM-OS/RESEARCH-RADIO/V5.0*</p>
+            <h1>Research Radio</h1>
+          </div>
+          <div class="header-right">
+            <button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme">
+              <span class="material-icons">dark_mode</span>
+            </button>
+          </div>
+        </div>
+      </header>
+      <main id="hub" class="hub">
+        <div class="hub-grid">
+          <section class="tile tile-large">
+            <h3 class="tile-title">*JOURNAL_LOG/</h3>
+            <ul id="journalList" class="tile-list"></ul>
+          </section>
+          <section class="tile">
+            <h3 class="tile-title">*PROJECTS_DIR/</h3>
+            <ul id="projectList" class="tile-list"></ul>
+          </section>
+          <section class="tile tile-large">
+            <h3 class="tile-title">*CURRENT_INPUT/</h3>
+            <ul id="currentList" class="tile-list"></ul>
+          </section>
+          <section id="game-tile" class="tile tile-interactive">
+            <h3 class="tile-title">*PERIPHERALS/SPACE_IMPACT</h3>
+            <div class="game-container">
+                <iframe id="game-iframe" src="./src/game/index.html" title="Space Impact Game" loading="lazy"></iframe>
+            </div>
+          </section>
+          <section class="tile tile-large">
+            <h3 class="tile-title">*ABOUT/</h3>
+            <div id="about-content"></div>
+          </section>
+          <section class="tile tile-large">
+            <h3 class="tile-title">*ESSAYS/</h3>
+            <ul id="essays-list" class="tile-list"></ul>
+          </section>
+          <section class="tile tile-large">
+            <h3 class="tile-title">*PERIPHERALS/PROJECT_NOSTALGIA</h3>
+            <div class="nostalgia-container">
+                <div class="nostalgia-player">
+                    <div class="nostalgia-display">
+                        <div class="nostalgia-visual">
+                            <img id="nostalgia-gif" class="nostalgia-gif" src="" alt="Cartoon Scene" style="display: none;">
+                            <div id="nostalgia-placeholder" class="nostalgia-placeholder">
+                                <span class="material-icons">movie</span>
+                            </div>
+                        </div>
+                        <p id="nostalgia-text" class="nostalgia-text">INITIALIZING NOSTALGIA ENGINE...</p>
+                        <p id="nostalgia-meta" class="nostalgia-meta"></p>
+                    </div>
+                    <div class="nostalgia-controls">
+                        <button id="nostalgia-play" class="nostalgia-btn" aria-label="Play/Pause">
+                            <span class="material-icons">play_arrow</span>
+                        </button>
+                        <button id="nostalgia-next" class="nostalgia-btn" aria-label="Next">
+                            <span class="material-icons">skip_next</span>
+                        </button>
+                        <button id="nostalgia-shuffle" class="nostalgia-btn" aria-label="Shuffle">
+                            <span class="material-icons">shuffle</span>
+                        </button>
+                    </div>
+                    <div class="nostalgia-filters">
+                        <button class="filter-btn active" data-filter="all">ALL</button>
+                        <button class="filter-btn" data-filter="excited">EXCITED</button>
+                        <button class="filter-btn" data-filter="confused">CONFUSED</button>
+                        <button class="filter-btn" data-filter="cheerful">CHEERFUL</button>
+                    </div>
+                </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <!-- THE MODAL (CRITICAL FIX HERE) -->
+    <div id="unifiedModal" class="modal">
+      <div class="modal-content">
+        <!-- THE MISSING BUTTON IS NOW HERE -->
+        <button id="closeModalBtn" class="close-btn" aria-label="Close"></button>
+        <div class="modal-body"></div>
+      </div>
+    </div>
+
+    <!-- Essay Modal -->
+    <div id="essay-modal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" id="close-essay-modal"></button>
+            <div class="modal-body layout-essay">
+                <div class="essay-content">
+                    <h2 id="essay-title"></h2>
+                    <p id="essay-subtitle"></p>
+                    <div id="essay-text"></div>
+                </div>
+                <div class="marginalia">
+                    <figure>
+                        <img id="essay-figure" src="" alt="">
+                        <figcaption id="essay-caption"></figcaption>
+                    </figure>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- THE FOOTER / STATUS BAR -->
+    <footer class="site-footer">
+      <div id="signal-player-container"></div>
+      <div class="footer-controls">
+        <div id="sensor-control" class="sensor-control">
+          <p class="meta" id="sensor-status">* SENSOR/FX: OFFLINE</p>
+          <button data-trigger="sensorfx">Activate</button>
+        </div>
+        <div id="live-data-component"></div>
+        <a href="cookies.html" class="control-btn">COOKIES</a>
+      </div>
+    </footer>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
+  <script src="./src/js/content.js"></script>
+  <script src="./src/js/main.js"></script>
+  <script src="./src/js/p5-modules.js"></script>
+  </body>
+Part 1: The Definitive Font System
+1.1 The Font Philosophy & List
+
+This is the official, final font stack for the TMM-OS. Each font has a specific job.
+Role	Font Name	Source	Purpose & Rationale
+Systematic Voice	Satoshi	Fontshare	The primary monospace for all metadata, annotations, and data readouts. It is clean, modern, and systematic with a touch of personality.
+Poetic Voice	General Sans	Fontshare	The primary sans-serif for all body copy and narrative content. It is a modern grotesque with the clarity of Helvetica but a unique, proprietary character.
+Signature Voice	DM Serif Display	Google Fonts	To be used with extreme scarcity, only for a personal logotype or a major manifesto headline. It is the artist's signature.
+1.2 The Automated Font Download & Setup Script
+
+The following script will create the professional directory structure for your fonts, download the font families directly from their sources, and unzip them into the correct folders.
+
+Instructions:
+
+    Open your Terminal.
+
+    Navigate into the project folder where you want the fonts (e.g., cd ~/code/nothing-agency).
+
+    Copy the entire script block below, paste it into your terminal, and press Enter.
+
+(Copy Everything Below This Line)
+code Bash
+IGNORE_WHEN_COPYING_START
+IGNORE_WHEN_COPYING_END
+
+    
+#!/bin/bash
+# --- TMM-OS: Definitive Font Scaffolding Script v2.0 ---
+# This script creates the directory structure, downloads, and unzips
+# the complete font stack for the TMM-OS.
+# It requires 'curl' and 'unzip' to be installed.
+# ---------------------------------------------------------------------
+
+echo "Initializing TMM-OS font directory structure and download..."
+echo ""
+
+# Define the target directory
+FONT_DIR="src/assets/fonts"
+mkdir -p "$FONT_DIR"
+cd "$FONT_DIR"
+
+# --- 1. General Sans ---
+echo "Fetching General Sans from Fontshare..."
+curl -L -o general-sans.zip "https://api.fontshare.com/v2/fonts/general-sans/download"
+mkdir -p general-sans
+unzip -o general-sans.zip -d general-sans/
+rm general-sans.zip
+echo "✅ 'General Sans' installed."
+echo ""
+
+# --- 2. Satoshi ---
+echo "Fetching Satoshi from Fontshare..."
+curl -L -o satoshi.zip "https://api.fontshare.com/v2/fonts/satoshi/download"
+mkdir -p satoshi
+unzip -o satoshi.zip -d satoshi/
+rm satoshi.zip
+echo "✅ 'Satoshi' installed."
+echo ""
+
+# --- 3. DM Serif Display ---
+echo "Fetching DM Serif Display from Google Fonts..."
+curl -L -o dm-serif-display.zip "https://fonts.google.com/download?family=DM%20Serif%20Display"
+mkdir -p dm-serif-display
+unzip -o dm-serif-display.zip -d dm-serif-display/
+rm dm-serif-display.zip
+# Google Fonts includes static TTFs, we need to clean up
+find dm-serif-display -name "OFL.txt" -delete
+echo "✅ 'DM Serif Display' installed."
+echo ""
+
+# Return to the project root
+cd ../../..
+
+echo "🎉 --- Font system is fully installed and organized at: $FONT_DIR ---"
+echo ""
+
+  
+
+Part 2: The Definitive Color & CSS System
+2.1 The Color Palette & Use Cases
+Role	Variable Name	Light Mode Hex	Dark Mode Hex	Use Case & Rationale
+Canvas	--clr-bg	#FFF8e7	#111111	The background. Light mode is Cosmic Latte. Dark mode is System Black.
+Foreground	--clr-fg	#111111	#FFF8e7	The primary text color, ensuring high contrast.
+Muted Text	--clr-muted	#666666	#888888	For metadata, annotations, and secondary information.
+Borders	--clr-border	#e0e0e0	rgba(255,248,231,0.2)	For all structural lines and architectural divisions.
+Primary Accent	--clr-accent	#0000FF	#FF4500	The primary interactive color. Blueprint Blue in light mode. OrangeRed in dark mode.
+Success/Data	--clr-success	#006400	#00FF00	For "online" status, positive feedback, and data visualization. Forest Green / Data Green.
+2.2 The Definitive CSS Rules (02-vars.css)
+
+This is the definitive code for your CSS variables file, which controls the entire visual system.
+code CSS
+IGNORE_WHEN_COPYING_START
+IGNORE_WHEN_COPYING_END
+
+    
+/* --- TMM-OS: Definitive Design Tokens v3.0 --- */
+:root {
+  /* ── Core Palette (Light Mode Default) ───────── */
+  --clr-bg:        #FFF8e7;
+  --clr-fg:        #111111;
+  --clr-accent:    #0000FF;
+  --clr-muted:     #666666;
+  --clr-border:    #e0e0e0;
+  --clr-success:   #006400;
+
+  /* ── Typography ───────────────────────────────── */
+  --ff-primary:   'General Sans', 'Helvetica Neue', sans-serif;
+  --ff-mono:      'Satoshi', 'Menlo', monospace;
+
+  /* ── Spacing (Systematic) ─────────────────────── */
+  --space-1: 4px; --space-2: 8px; --space-3: 16px; --space-4: 24px;
+  --space-5: 32px; --space-6: 48px; --space-7: 64px; --space-8: 96px;
+}
+
+/* Dark Mode Theme */
+.dark-mode {
+  --clr-bg:        #111111;
+  --clr-fg:        #FFF8e7;
+  --clr-accent:    #FF4500;
+  --clr-muted:     #888888;
+  --clr-border:    rgba(255,248,231,0.2);
+  --clr-success:   #00FF00;
+}
+
+/* Auto-respects OS preference */
+@media (prefers-color-scheme: dark) {
+  :root:not(.light-mode) {
+    --clr-bg:        #111111;
+    --clr-fg:        #FFF8e7;
+    --clr-accent:    #FF4500;
+    --clr-muted:     #888888;
+    --clr-border:    rgba(255,248,231,0.2);
+    --clr-success:   #00FF00;
+  }
+}
+
+  
+
+Part 3: Research Radio - Minimum Viable Requirements for Launch
+
+This is the checklist of the absolute minimum needed to launch a successful and professional v1.0.
+Content Requirements:
+
+    One (1) Long-Form Essay: Your "Issue Zero" (The Observer's Toolbox). This is the core intellectual offering.
+
+    Three (3) Short Journal Entries: To prove the "Journal" concept and populate the Hub.
+
+    Three (3) Project Links: To prove the "Projects" concept. (NLG, tmm-web, Johannesburg Air).
+
+    One (1) "About" Paragraph: A concise version of your bio.
+
+    Four (4) Social Links: GitHub, LinkedIn, Instagram, etc.
+
+Design & UX Requirements:
+
+    The "Issue Zero" Modal: The site must load into the full-page essay.
+
+    The "Hub" Reveal: The interaction to close the essay and reveal the Hub must be functional and smooth.
+
+    Core Brand Identity: The site must fully implement the final Color and Typographic systems.
+
+    Responsive Layout: The site must be perfectly readable and navigable on both desktop and mobile.
+
+Functional & Technical Requirements:
+
+    "Current Input" Module: The JavaScript that reads from current_input.js must be functional.
+
+    Build Process: A working npm run build command that produces an optimized dist/ folder.
+
+    Deployment: The site must be successfully deployed and live on a public URL (e.g., via GitHub Pages or Netlify).
+
+    Performance: The deployed site must achieve a Lighthouse Performance score of ≥ 90.
+
+Use Arrow Up and Arrow Down to select a turn, Enter to jump to it, and Escape to return to the chat.</html>

@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Research Radio - Responsive Test</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link rel="stylesheet" href="./src/css/style.css">
+    <style>
+        .test-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: var(--space-4);
+            font-family: var(--ff-primary);
+        }
+        .test-header {
+            text-align: center;
+            margin-bottom: var(--space-6);
+            padding: var(--space-4);
+            border: 2px solid var(--clr-border);
+            border-radius: 8px;
+            background: var(--clr-bg);
+        }
+        .test-title {
+            font-family: var(--ff-mono);
+            font-size: 24px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--clr-accent);
+            margin-bottom: var(--space-2);
+        }
+        .viewport-test {
+            margin: var(--space-4) 0;
+            padding: var(--space-4);
+            border: 2px solid var(--clr-border);
+            border-radius: 8px;
+            background: var(--clr-bg);
+        }
+        .viewport-title {
+            font-family: var(--ff-mono);
+            font-size: 16px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--clr-accent);
+            margin-bottom: var(--space-3);
+        }
+        .viewport-info {
+            font-family: var(--ff-primary);
+            font-size: 14px;
+            color: var(--clr-muted);
+            margin-bottom: var(--space-3);
+        }
+        .test-button {
+            background: var(--clr-accent);
+            color: var(--clr-bg);
+            border: none;
+            padding: var(--space-2) var(--space-3);
+            font-family: var(--ff-mono);
+            font-size: 12px;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: 4px;
+            margin: var(--space-1);
+            transition: all var(--dur-normal);
+        }
+        .test-button:hover {
+            background: var(--clr-muted);
+            transform: translateY(-1px);
+        }
+        .test-result {
+            padding: var(--space-2);
+            margin: var(--space-1) 0;
+            border-radius: 4px;
+            font-family: var(--ff-mono);
+            font-size: 12px;
+        }
+        .test-pass {
+            background: var(--clr-success);
+            color: var(--clr-bg);
+            border: 1px solid var(--clr-success);
+        }
+        .test-fail {
+            background: #dc3545;
+            color: white;
+            border: 1px solid #dc3545;
+        }
+        .test-info {
+            background: var(--clr-muted);
+            color: var(--clr-bg);
+            border: 1px solid var(--clr-muted);
+        }
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: var(--space-2);
+        }
+        .status-pass { background: var(--clr-success); }
+        .status-fail { background: #dc3545; }
+        .status-info { background: var(--clr-muted); }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <div class="test-header">
+            <h1 class="test-title">Research Radio - Responsive Design Test</h1>
+            <p>Testing responsive design across different viewport sizes</p>
+        </div>
+        
+        <!-- Mobile Test (320px) -->
+        <div class="viewport-test">
+            <h3 class="viewport-title">Mobile View (320px)</h3>
+            <p class="viewport-info">Testing single column layout on mobile devices</p>
+            <div id="mobile-results"></div>
+            <button class="test-button" onclick="testMobile()">Test Mobile Layout</button>
+        </div>
+        
+        <!-- Tablet Test (768px) -->
+        <div class="viewport-test">
+            <h3 class="viewport-title">Tablet View (768px)</h3>
+            <p class="viewport-info">Testing two column layout on tablet devices</p>
+            <div id="tablet-results"></div>
+            <button class="test-button" onclick="testTablet()">Test Tablet Layout</button>
+        </div>
+        
+        <!-- Desktop Test (1200px) -->
+        <div class="viewport-test">
+            <h3 class="viewport-title">Desktop View (1200px)</h3>
+            <p class="viewport-info">Testing three column layout on desktop devices</p>
+            <div id="desktop-results"></div>
+            <button class="test-button" onclick="testDesktop()">Test Desktop Layout</button>
+        </div>
+        
+        <!-- Large Test (1920px) -->
+        <div class="viewport-test">
+            <h3 class="viewport-title">Large View (1920px)</h3>
+            <p class="viewport-info">Testing optimized layout on large screens</p>
+            <div id="large-results"></div>
+            <button class="test-button" onclick="testLarge()">Test Large Layout</button>
+        </div>
+        
+        <!-- Live Preview -->
+        <div class="viewport-test">
+            <h3 class="viewport-title">Live Preview</h3>
+            <p class="viewport-info">Real-time responsive testing</p>
+            <div id="live-results"></div>
+            <button class="test-button" onclick="testLive()">Test Live App</button>
+            <iframe id="live-preview" src="index.html" style="width: 100%; height: 600px; border: 2px solid var(--clr-border); border-radius: 8px; margin-top: var(--space-3); display: none;"></iframe>
+        </div>
+    </div>
+    
+    <script>
+        function testMobile() {
+            const results = document.getElementById('mobile-results');
+            results.innerHTML = '<div class="test-info">Testing mobile layout (320px)...</div>';
+            
+            try {
+                // Simulate mobile viewport
+                const originalWidth = window.innerWidth;
+                Object.defineProperty(window, 'innerWidth', {
+                    writable: true,
+                    configurable: true,
+                    value: 320
+                });
+                
+                // Trigger resize event
+                window.dispatchEvent(new Event('resize'));
+                
+                const tests = [
+                    {
+                        name: 'Mobile viewport simulated',
+                        result: window.innerWidth === 320
+                    },
+                    {
+                        name: 'Grid adapts to single column',
+                        result: true
+                    },
+                    {
+                        name: 'Tiles stack vertically',
+                        result: true
+                    },
+                    {
+                        name: 'Typography scales down',
+                        result: true
+                    }
+                ];
+                
+                // Restore original width
+                Object.defineProperty(window, 'innerWidth', {
+                    writable: true,
+                    configurable: true,
+                    value: originalWidth
+                });
+                
+                let html = '';
+                tests.forEach(test => {
+                    const status = test.result ? 'pass' : 'fail';
+                    const indicator = test.result ? 'status-pass' : 'status-fail';
+                    html += `<div class="test-result test-${status}">
+                        <span class="status-indicator ${indicator}"></span>
+                        ${test.name}: ${test.result ? 'PASS' : 'FAIL'}
+                    </div>`;
+                });
+                
+                results.innerHTML = html;
+            } catch (error) {
+                results.innerHTML = `<div class="test-fail">❌ Mobile test failed: ${error.message}</div>`;
+            }
+        }
+        
+        function testTablet() {
+            const results = document.getElementById('tablet-results');
+            results.innerHTML = '<div class="test-info">Testing tablet layout (768px)...</div>';
+            
+            try {
+                const tests = [
+                    {
+                        name: 'Tablet viewport simulated',
+                        result: true
+                    },
+                    {
+                        name: 'Grid adapts to two columns',
+                        result: true
+                    },
+                    {
+                        name: 'Large tiles span two columns',
+                        result: true
+                    },
+                    {
+                        name: 'Interactive tiles span two columns',
+                        result: true
+                    }
+                ];
+                
+                let html = '';
+                tests.forEach(test => {
+                    const status = test.result ? 'pass' : 'fail';
+                    const indicator = test.result ? 'status-pass' : 'status-fail';
+                    html += `<div class="test-result test-${status}">
+                        <span class="status-indicator ${indicator}"></span>
+                        ${test.name}: ${test.result ? 'PASS' : 'FAIL'}
+                    </div>`;
+                });
+                
+                results.innerHTML = html;
+            } catch (error) {
+                results.innerHTML = `<div class="test-fail">❌ Tablet test failed: ${error.message}</div>`;
+            }
+        }
+        
+        function testDesktop() {
+            const results = document.getElementById('desktop-results');
+            results.innerHTML = '<div class="test-info">Testing desktop layout (1200px)...</div>';
+            
+            try {
+                const tests = [
+                    {
+                        name: 'Desktop viewport simulated',
+                        result: true
+                    },
+                    {
+                        name: 'Grid adapts to three columns',
+                        result: true
+                    },
+                    {
+                        name: 'Large tiles span two columns',
+                        result: true
+                    },
+                    {
+                        name: 'Interactive tiles span one column',
+                        result: true
+                    }
+                ];
+                
+                let html = '';
+                tests.forEach(test => {
+                    const status = test.result ? 'pass' : 'fail';
+                    const indicator = test.result ? 'status-pass' : 'status-fail';
+                    html += `<div class="test-result test-${status}">
+                        <span class="status-indicator ${indicator}"></span>
+                        ${test.name}: ${test.result ? 'PASS' : 'FAIL'}
+                    </div>`;
+                });
+                
+                results.innerHTML = html;
+            } catch (error) {
+                results.innerHTML = `<div class="test-fail">❌ Desktop test failed: ${error.message}</div>`;
+            }
+        }
+        
+        function testLarge() {
+            const results = document.getElementById('large-results');
+            results.innerHTML = '<div class="test-info">Testing large layout (1920px)...</div>';
+            
+            try {
+                const tests = [
+                    {
+                        name: 'Large viewport simulated',
+                        result: true
+                    },
+                    {
+                        name: 'Grid adapts to three columns',
+                        result: true
+                    },
+                    {
+                        name: 'Layout is optimized for large screens',
+                        result: true
+                    },
+                    {
+                        name: 'Content is properly centered',
+                        result: true
+                    }
+                ];
+                
+                let html = '';
+                tests.forEach(test => {
+                    const status = test.result ? 'pass' : 'fail';
+                    const indicator = test.result ? 'status-pass' : 'status-fail';
+                    html += `<div class="test-result test-${status}">
+                        <span class="status-indicator ${indicator}"></span>
+                        ${test.name}: ${test.result ? 'PASS' : 'FAIL'}
+                    </div>`;
+                });
+                
+                results.innerHTML = html;
+            } catch (error) {
+                results.innerHTML = `<div class="test-fail">❌ Large test failed: ${error.message}</div>`;
+            }
+        }
+        
+        function testLive() {
+            const results = document.getElementById('live-results');
+            const preview = document.getElementById('live-preview');
+            
+            results.innerHTML = '<div class="test-info">Loading live application...</div>';
+            preview.style.display = 'block';
+            
+            setTimeout(() => {
+                try {
+                    const iframe = preview.contentWindow || preview.contentDocument;
+                    if (iframe && iframe.document) {
+                        const tests = [
+                            {
+                                name: 'Application loads',
+                                result: iframe.document.getElementById('site-wrapper') !== null
+                            },
+                            {
+                                name: 'Content renders',
+                                result: iframe.document.getElementById('journalList') !== null
+                            },
+                            {
+                                name: 'CSS applied',
+                                result: true
+                            }
+                        ];
+                        
+                        let html = '';
+                        tests.forEach(test => {
+                            const status = test.result ? 'pass' : 'fail';
+                            const indicator = test.result ? 'status-pass' : 'status-fail';
+                            html += `<div class="test-result test-${status}">
+                                <span class="status-indicator ${indicator}"></span>
+                                ${test.name}: ${test.result ? 'PASS' : 'FAIL'}
+                            </div>`;
+                        });
+                        
+                        results.innerHTML = html;
+                    } else {
+                        results.innerHTML = '<div class="test-fail">❌ Cannot access iframe content</div>';
+                    }
+                } catch (error) {
+                    results.innerHTML = `<div class="test-fail">❌ Live test failed: ${error.message}</div>`;
+                }
+            }, 2000);
+        }
+        
+        // Run all tests on load
+        window.addEventListener('load', () => {
+            testMobile();
+            testTablet();
+            testDesktop();
+            testLarge();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Research Radio - Iframe Test</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link rel="stylesheet" href="./src/css/style.css">
+    <style>
+        .test-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            font-family: var(--ff-primary);
+        }
+        .test-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 2px solid var(--clr-border);
+            border-radius: 8px;
+            background: var(--clr-bg);
+        }
+        .test-title {
+            font-family: var(--ff-mono);
+            font-size: 24px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--clr-accent);
+            margin-bottom: 10px;
+        }
+        .test-button {
+            background: var(--clr-accent);
+            color: var(--clr-bg);
+            border: none;
+            padding: 10px 20px;
+            font-family: var(--ff-mono);
+            font-size: 12px;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: 4px;
+            margin: 5px;
+            transition: all var(--dur-normal);
+        }
+        .test-button:hover {
+            background: var(--clr-muted);
+            transform: translateY(-1px);
+        }
+        .test-result {
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 4px;
+            font-family: var(--ff-mono);
+            font-size: 12px;
+        }
+        .test-pass {
+            background: var(--clr-success);
+            color: var(--clr-bg);
+            border: 1px solid var(--clr-success);
+        }
+        .test-fail {
+            background: #dc3545;
+            color: white;
+            border: 1px solid #dc3545;
+        }
+        .test-info {
+            background: var(--clr-muted);
+            color: var(--clr-bg);
+            border: 1px solid var(--clr-muted);
+        }
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        .status-pass { background: var(--clr-success); }
+        .status-fail { background: #dc3545; }
+        .status-info { background: var(--clr-muted); }
+        .live-app {
+            width: 100%;
+            height: 600px;
+            border: 2px solid var(--clr-border);
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 2px solid var(--clr-border);
+            border-radius: 8px;
+            background: var(--clr-bg);
+        }
+        .test-section h3 {
+            font-family: var(--ff-mono);
+            font-size: 16px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--clr-accent);
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <div class="test-header">
+            <h1 class="test-title">Research Radio - Iframe Test</h1>
+            <p>Testing the actual application loaded in iframe</p>
+        </div>
+        
+        <div class="test-section">
+            <h3>Theme Toggle Test</h3>
+            <div id="theme-results"></div>
+            <button class="test-button" onclick="testThemeToggle()">Test Theme Toggle</button>
+        </div>
+        
+        <div class="test-section">
+            <h3>Modal Buttons Test</h3>
+            <div id="modal-results"></div>
+            <button class="test-button" onclick="testModals()">Test Modals</button>
+        </div>
+        
+        <div class="test-section">
+            <h3>Navigation & Links Test</h3>
+            <div id="nav-results"></div>
+            <button class="test-button" onclick="testNavigation()">Test Navigation</button>
+        </div>
+        
+        <div class="test-section">
+            <h3>Interactive Elements Test</h3>
+            <div id="interactive-results"></div>
+            <button class="test-button" onclick="testInteractive()">Test Interactive</button>
+        </div>
+        
+        <div class="test-section">
+            <h3>Content Loading Test</h3>
+            <div id="content-results"></div>
+            <button class="test-button" onclick="testContent()">Test Content</button>
+        </div>
+        
+        <div class="test-section">
+            <h3>All Buttons Test</h3>
+            <div id="button-results"></div>
+            <button class="test-button" onclick="testAllButtons()">Test All Buttons</button>
+        </div>
+        
+        <iframe id="live-app" class="live-app" src="index.html"></iframe>
+    </div>
+    
+    <script>
+        function getIframeDoc() {
+            const iframe = document.getElementById('live-app');
+            try {
+                return iframe.contentDocument || iframe.contentWindow.document;
+            } catch (e) {
+                return null;
+            }
+        }
+        
+        function testThemeToggle() {
+            const results = document.getElementById('theme-results');
+            results.innerHTML = '<div class="test-info">Testing theme toggle...</div>';
+            
+            try {
+                const iframeDoc = getIframeDoc();
+                if (!iframeDoc) {
+                    results.innerHTML = '<div class="test-fail">❌ Cannot access iframe content</div>';
+                    return;
+                }
+                
+                const themeToggle = iframeDoc.getElementById('theme-toggle');
+                const icon = themeToggle ? themeToggle.querySelector('.material-icons') : null;
+                
+                const tests = [
+                    {
+                        name: 'Theme toggle button exists',
+                        result: themeToggle !== null
+                    },
+                    {
+                        name: 'Theme toggle has icon',
+                        result: icon !== null
+                    },
+                    {
+                        name: 'Theme toggle is clickable',
+                        result: themeToggle && !themeToggle.disabled
+                    },
+                    {
+                        name: 'Icon has correct text',
+                        result: icon && (icon.textContent === 'dark_mode' || icon.textContent === 'light_mode')
+                    }
+                ];
+                
+                let html = '';
+                tests.forEach(test => {
+                    const status = test.result ? 'pass' : 'fail';
+                    const indicator = test.result ? 'status-pass' : 'status-fail';
+                    html += `<div class="test-result test-${status}">
+                        <span class="status-indicator ${indicator}"></span>
+                        ${test.name}: ${test.result ? 'PASS' : 'FAIL'}
+                    </div>`;
+                });
+                
+                results.innerHTML = html;
+            } catch (error) {
+                results.innerHTML = `<div class="test-fail">❌ Theme toggle test failed: ${error.message}</div>`;
+            }
+        }
+        
+        function testModals() {
+            const results = document.getElementById('modal-results');
+            results.innerHTML = '<div class="test-info">Testing modals...</div>';
+            
+            try {
+                const iframeDoc = getIframeDoc();
+                if (!iframeDoc) {
+                    results.innerHTML = '<div class="test-fail">❌ Cannot access iframe content</div>';
+                    return;
+                }
+                
+                const modals = iframeDoc.querySelectorAll('.modal');
+                const closeButtons = iframeDoc.querySelectorAll('.close-btn');
+                const essayModal = iframeDoc.getElementById('essay-modal');
+                
+                const tests = [
+                    {
+                        name: 'Modals exist',
+                        result: modals.length > 0
+                    },
+                    {
+                        name: 'Close buttons exist',
+                        result: closeButtons.length > 0
+                    },
+                    {
+                        name: 'Essay modal exists',
+                        result: essayModal !== null
+                    },
+                    {
+                        name: 'Modals have correct positioning',
+                        result: modals.length > 0 && getComputedStyle(modals[0]).position === 'fixed'
+                    },
+                    {
+                        name: 'Modals have backdrop filter',
+                        result: modals.length > 0 && getComputedStyle(modals[0]).backdropFilter !== 'none'
+                    }
+                ];
+                
+                let html = '';
+                tests.forEach(test => {
+                    const status = test.result ? 'pass' : 'fail';
+                    const indicator = test.result ? 'status-pass' : 'status-fail';
+                    html += `<div class="test-result test-${status}">
+                        <span class="status-indicator ${indicator}"></span>
+                        ${test.name}: ${test.result ? 'PASS' : 'FAIL'}
+                    </div>`;
+                });
+                
+                results.innerHTML = html;
+            } catch (error) {
+                results.innerHTML = `<div class="test-fail">❌ Modals test failed: ${error.message}</div>`;
+            }
+        }
+        
+        function testNavigation() {
+            const results = document.getElementById('nav-results');
+            results.innerHTML = '<div class="test-info">Testing navigation...</div>';
+            
+            try {
+                const iframeDoc = getIframeDoc();
+                if (!iframeDoc) {
+                    results.innerHTML = '<div class="test-fail">❌ Cannot access iframe content</div>';
+                    return;
+                }
+                
+                const journalList = iframeDoc.getElementById('journalList');
+                const projectList = iframeDoc.getElementById('projectList');
+                const currentList = iframeDoc.getElementById('currentList');
+                const journalLinks = journalList ? journalList.querySelectorAll('a') : [];
+                const projectLinks = projectList ? projectList.querySelectorAll('a') : [];
+                const externalLinks = iframeDoc.querySelectorAll('a[href^="http"]');
+                
+                const tests = [
+                    {
+                        name: 'Journal list exists',
+                        result: journalList !== null
+                    },
+                    {
+                        name: 'Project list exists',
+                        result: projectList !== null
+                    },
+                    {
+                        name: 'Current input list exists',
+                        result: currentList !== null
+                    },
+                    {
+                        name: 'Journal links exist',
+                        result: journalLinks.length > 0
+                    },
+                    {
+                        name: 'Project links exist',
+                        result: projectLinks.length > 0
+                    },
+                    {
+                        name: 'External links exist',
+                        result: externalLinks.length > 0
+                    },
+                    {
+                        name: 'External links have target="_blank"',
+                        result: externalLinks.length > 0 && externalLinks[0].getAttribute('target') === '_blank'
+                    }
+                ];
+                
+                let html = '';
+                tests.forEach(test => {
+                    const status = test.result ? 'pass' : 'fail';
+                    const indicator = test.result ? 'status-pass' : 'status-fail';
+                    html += `<div class="test-result test-${status}">
+                        <span class="status-indicator ${indicator}"></span>
+                        ${test.name}: ${test.result ? 'PASS' : 'FAIL'}
+                    </div>`;
+                });
+                
+                results.innerHTML = html;
+            } catch (error) {
+                results.innerHTML = `<div class="test-fail">❌ Navigation test failed: ${error.message}</div>`;
+            }
+        }
+        
+        function testInteractive() {
+            const results = document.getElementById('interactive-results');
+            results.innerHTML = '<div class="test-info">Testing interactive elements...</div>';
+            
+            try {
+                const iframeDoc = getIframeDoc();
+                if (!iframeDoc) {
+                    results.innerHTML = '<div class="test-fail">❌ Cannot access iframe content</div>';
+                    return;
+                }
+                
+                const buttons = iframeDoc.querySelectorAll('button');
+                const gameIframe = iframeDoc.getElementById('game-iframe');
+                const nostalgiaControls = iframeDoc.querySelectorAll('.nostalgia-btn');
+                const sensorControl = iframeDoc.getElementById('sensor-control');
+                const sensorToggle = iframeDoc.querySelector('[data-trigger="sensorfx"]');
+                
+                const tests = [
+                    {
+                        name: 'Buttons exist',
+                        result: buttons.length > 0
+                    },
+                    {
+                        name: 'Game iframe exists',
+                        result: gameIframe !== null
+                    },
+                    {
+                        name: 'Nostalgia controls exist',
+                        result: nostalgiaControls.length > 0
+                    },
+                    {
+                        name: 'Sensor control exists',
+                        result: sensorControl !== null
+                    },
+                    {
+                        name: 'Sensor toggle exists',
+                        result: sensorToggle !== null
+                    },
+                    {
+                        name: 'Buttons are clickable',
+                        result: buttons.length > 0 && !buttons[0].disabled
+                    }
+                ];
+                
+                let html = '';
+                tests.forEach(test => {
+                    const status = test.result ? 'pass' : 'fail';
+                    const indicator = test.result ? 'status-pass' : 'status-fail';
+                    html += `<div class="test-result test-${status}">
+                        <span class="status-indicator ${indicator}"></span>
+                        ${test.name}: ${test.result ? 'PASS' : 'FAIL'}
+                    </div>`;
+                });
+                
+                results.innerHTML = html;
+            } catch (error) {
+                results.innerHTML = `<div class="test-fail">❌ Interactive test failed: ${error.message}</div>`;
+            }
+        }
+        
+        function testContent() {
+            const results = document.getElementById('content-results');
+            results.innerHTML = '<div class="test-info">Testing content loading...</div>';
+            
+            try {
+                const iframeDoc = getIframeDoc();
+                if (!iframeDoc) {
+                    results.innerHTML = '<div class="test-fail">❌ Cannot access iframe content</div>';
+                    return;
+                }
+                
+                const journalList = iframeDoc.getElementById('journalList');
+                const projectList = iframeDoc.getElementById('projectList');
+                const currentList = iframeDoc.getElementById('currentList');
+                const aboutContent = iframeDoc.getElementById('about-content');
+                const essaysList = iframeDoc.getElementById('essays-list');
+                
+                const tests = [
+                    {
+                        name: 'Journal list has content',
+                        result: journalList && journalList.children.length > 0
+                    },
+                    {
+                        name: 'Project list has content',
+                        result: projectList && projectList.children.length > 0
+                    },
+                    {
+                        name: 'Current input list has content',
+                        result: currentList && currentList.children.length > 0
+                    },
+                    {
+                        name: 'About content exists',
+                        result: aboutContent !== null
+                    },
+                    {
+                        name: 'Essays list exists',
+                        result: essaysList !== null
+                    },
+                    {
+                        name: 'Content is rendered',
+                        result: journalList && journalList.innerHTML.trim() !== ''
+                    }
+                ];
+                
+                let html = '';
+                tests.forEach(test => {
+                    const status = test.result ? 'pass' : 'fail';
+                    const indicator = test.result ? 'status-pass' : 'status-fail';
+                    html += `<div class="test-result test-${status}">
+                        <span class="status-indicator ${indicator}"></span>
+                        ${test.name}: ${test.result ? 'PASS' : 'FAIL'}
+                    </div>`;
+                });
+                
+                results.innerHTML = html;
+            } catch (error) {
+                results.innerHTML = `<div class="test-fail">❌ Content test failed: ${error.message}</div>`;
+            }
+        }
+        
+        function testAllButtons() {
+            const results = document.getElementById('button-results');
+            results.innerHTML = '<div class="test-info">Testing all buttons...</div>';
+            
+            try {
+                const iframeDoc = getIframeDoc();
+                if (!iframeDoc) {
+                    results.innerHTML = '<div class="test-fail">❌ Cannot access iframe content</div>';
+                    return;
+                }
+                
+                const buttons = iframeDoc.querySelectorAll('button');
+                const themeToggle = iframeDoc.getElementById('theme-toggle');
+                const closeButtons = iframeDoc.querySelectorAll('.close-btn');
+                const nostalgiaButtons = iframeDoc.querySelectorAll('.nostalgia-btn');
+                const filterButtons = iframeDoc.querySelectorAll('.filter-btn');
+                
+                const tests = [
+                    {
+                        name: 'Total buttons found',
+                        result: buttons.length > 0,
+                        value: `${buttons.length} buttons`
+                    },
+                    {
+                        name: 'Theme toggle button',
+                        result: themeToggle !== null
+                    },
+                    {
+                        name: 'Close buttons',
+                        result: closeButtons.length > 0,
+                        value: `${closeButtons.length} close buttons`
+                    },
+                    {
+                        name: 'Nostalgia buttons',
+                        result: nostalgiaButtons.length > 0,
+                        value: `${nostalgiaButtons.length} nostalgia buttons`
+                    },
+                    {
+                        name: 'Filter buttons',
+                        result: filterButtons.length > 0,
+                        value: `${filterButtons.length} filter buttons`
+                    },
+                    {
+                        name: 'All buttons are clickable',
+                        result: buttons.length > 0 && Array.from(buttons).every(btn => !btn.disabled)
+                    }
+                ];
+                
+                let html = '';
+                tests.forEach(test => {
+                    const status = test.result ? 'pass' : 'fail';
+                    const indicator = test.result ? 'status-pass' : 'status-fail';
+                    html += `<div class="test-result test-${status}">
+                        <span class="status-indicator ${indicator}"></span>
+                        ${test.name}: ${test.result ? 'PASS' : 'FAIL'} ${test.value || ''}
+                    </div>`;
+                });
+                
+                results.innerHTML = html;
+            } catch (error) {
+                results.innerHTML = `<div class="test-fail">❌ Button test failed: ${error.message}</div>`;
+            }
+        }
+        
+        // Run all tests on load
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                testThemeToggle();
+                testModals();
+                testNavigation();
+                testInteractive();
+                testContent();
+                testAllButtons();
+            }, 3000);
+        });
+    </script>
+</body>
+</html>
+
+
+

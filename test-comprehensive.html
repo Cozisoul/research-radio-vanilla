@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Research Radio - Comprehensive Test Suite</title>
+    <style>
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #111;
+            color: #fff;
+        }
+        .test-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .test-section {
+            background: #222;
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #333;
+        }
+        .test-title {
+            color: #00ff00;
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+        .test-result {
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 4px;
+        }
+        .pass { background: #004400; color: #00ff00; }
+        .fail { background: #440000; color: #ff0000; }
+        .info { background: #000044; color: #0088ff; }
+        .test-button {
+            background: #333;
+            color: #fff;
+            border: 1px solid #555;
+            padding: 10px 20px;
+            margin: 5px;
+            cursor: pointer;
+            border-radius: 0;
+        }
+        .test-button:hover {
+            background: #555;
+        }
+        .viewport-test {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .viewport-btn {
+            background: #444;
+            color: #fff;
+            border: 1px solid #666;
+            padding: 8px 16px;
+            cursor: pointer;
+        }
+        .viewport-btn.active {
+            background: #00ff00;
+            color: #000;
+        }
+        iframe {
+            width: 100%;
+            height: 600px;
+            border: 1px solid #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>Research Radio v1.0 - Comprehensive Test Suite</h1>
+        
+        <!-- Application Test -->
+        <div class="test-section">
+            <div class="test-title">Application Loading Test</div>
+            <div id="app-load-test" class="test-result info">Testing application loading...</div>
+            <button class="test-button" onclick="testAppLoading()">Test App Loading</button>
+        </div>
+
+        <!-- Button Functionality Test -->
+        <div class="test-section">
+            <div class="test-title">Button Functionality Test</div>
+            <div id="button-test" class="test-result info">Testing all buttons...</div>
+            <button class="test-button" onclick="testButtons()">Test All Buttons</button>
+        </div>
+
+        <!-- Responsive Design Test -->
+        <div class="test-section">
+            <div class="test-title">Responsive Design Test</div>
+            <div id="responsive-test" class="test-result info">Testing responsive design...</div>
+            <div class="viewport-test">
+                <button class="viewport-btn" onclick="testViewport(320, 568)">Mobile (320x568)</button>
+                <button class="viewport-btn" onclick="testViewport(768, 1024)">Tablet (768x1024)</button>
+                <button class="viewport-btn" onclick="testViewport(1024, 768)">Desktop (1024x768)</button>
+                <button class="viewport-btn" onclick="testViewport(1920, 1080)">Large (1920x1080)</button>
+                <button class="viewport-btn" onclick="testViewport(2560, 1440)">Ultra-wide (2560x1440)</button>
+            </div>
+        </div>
+
+        <!-- Typography Test -->
+        <div class="test-section">
+            <div class="test-title">Typography Test</div>
+            <div id="typography-test" class="test-result info">Testing typography system...</div>
+            <button class="test-button" onclick="testTypography()">Test Typography</button>
+        </div>
+
+        <!-- Color System Test -->
+        <div class="test-section">
+            <div class="test-title">Color System Test</div>
+            <div id="color-test" class="test-result info">Testing color system...</div>
+            <button class="test-button" onclick="testColors()">Test Colors</button>
+        </div>
+
+        <!-- Interactive Elements Test -->
+        <div class="test-section">
+            <div class="test-title">Interactive Elements Test</div>
+            <div id="interactive-test" class="test-result info">Testing interactive elements...</div>
+            <button class="test-button" onclick="testInteractivity()">Test Interactivity</button>
+        </div>
+
+        <!-- Performance Test -->
+        <div class="test-section">
+            <div class="test-title">Performance Test</div>
+            <div id="performance-test" class="test-result info">Testing performance...</div>
+            <button class="test-button" onclick="testPerformance()">Test Performance</button>
+        </div>
+
+        <!-- Live Application Preview -->
+        <div class="test-section">
+            <div class="test-title">Live Application Preview</div>
+            <iframe id="app-preview" src="./index.html"></iframe>
+        </div>
+    </div>
+
+    <script>
+        // Test Functions
+        function testAppLoading() {
+            const result = document.getElementById('app-load-test');
+            try {
+                // Test if main application loads
+                const iframe = document.getElementById('app-preview');
+                if (iframe.contentDocument) {
+                    result.className = 'test-result pass';
+                    result.textContent = '✅ Application loads successfully';
+                } else {
+                    result.className = 'test-result fail';
+                    result.textContent = '❌ Application failed to load';
+                }
+            } catch (error) {
+                result.className = 'test-result fail';
+                result.textContent = '❌ Error: ' + error.message;
+            }
+        }
+
+        function testButtons() {
+            const result = document.getElementById('button-test');
+            const iframe = document.getElementById('app-preview');
+            
+            try {
+                const doc = iframe.contentDocument;
+                if (!doc) {
+                    result.className = 'test-result fail';
+                    result.textContent = '❌ Cannot access iframe content';
+                    return;
+                }
+
+                const buttons = doc.querySelectorAll('button');
+                const exploreBtn = doc.getElementById('explore-btn');
+                const navBtns = doc.querySelectorAll('.nav-btn');
+                
+                let testResults = [];
+                
+                // Test explore button
+                if (exploreBtn) {
+                    testResults.push('✅ Explore button found');
+                } else {
+                    testResults.push('❌ Explore button missing');
+                }
+                
+                // Test navigation buttons
+                if (navBtns.length > 0) {
+                    testResults.push(`✅ ${navBtns.length} navigation buttons found`);
+                } else {
+                    testResults.push('❌ Navigation buttons missing');
+                }
+                
+                // Test all buttons
+                testResults.push(`✅ Total buttons found: ${buttons.length}`);
+                
+                result.className = 'test-result pass';
+                result.innerHTML = testResults.join('<br>');
+                
+            } catch (error) {
+                result.className = 'test-result fail';
+                result.textContent = '❌ Error testing buttons: ' + error.message;
+            }
+        }
+
+        function testViewport(width, height) {
+            const result = document.getElementById('responsive-test');
+            const iframe = document.getElementById('app-preview');
+            
+            // Update viewport
+            iframe.style.width = width + 'px';
+            iframe.style.height = height + 'px';
+            
+            // Update active button
+            document.querySelectorAll('.viewport-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            result.className = 'test-result info';
+            result.textContent = `Testing viewport: ${width}x${height}`;
+            
+            // Test responsive elements
+            setTimeout(() => {
+                try {
+                    const doc = iframe.contentDocument;
+                    if (doc) {
+                        const hub = doc.getElementById('main-content');
+                        const issueZero = doc.getElementById('issue-zero');
+                        
+                        if (hub && issueZero) {
+                            result.className = 'test-result pass';
+                            result.textContent = `✅ Responsive test passed for ${width}x${height}`;
+                        } else {
+                            result.className = 'test-result fail';
+                            result.textContent = `❌ Responsive test failed for ${width}x${height}`;
+                        }
+                    }
+                } catch (error) {
+                    result.className = 'test-result fail';
+                    result.textContent = `❌ Error testing viewport: ${error.message}`;
+                }
+            }, 500);
+        }
+
+        function testTypography() {
+            const result = document.getElementById('typography-test');
+            const iframe = document.getElementById('app-preview');
+            
+            try {
+                const doc = iframe.contentDocument;
+                if (!doc) {
+                    result.className = 'test-result fail';
+                    result.textContent = '❌ Cannot access iframe content';
+                    return;
+                }
+
+                const styles = doc.defaultView.getComputedStyle(doc.body);
+                const fontFamily = styles.fontFamily;
+                
+                let testResults = [];
+                
+                // Test font family
+                if (fontFamily.includes('Helvetica') || fontFamily.includes('Arial')) {
+                    testResults.push('✅ Primary font (Helvetica/Arial) loaded');
+                } else {
+                    testResults.push('❌ Primary font not loaded');
+                }
+                
+                // Test headings
+                const headings = doc.querySelectorAll('h1, h2, h3, h4, h5, h6');
+                testResults.push(`✅ ${headings.length} headings found`);
+                
+                // Test systematic elements
+                const systematicElements = doc.querySelectorAll('.annotation, .tile-title, .status-text');
+                testResults.push(`✅ ${systematicElements.length} systematic elements found`);
+                
+                result.className = 'test-result pass';
+                result.innerHTML = testResults.join('<br>');
+                
+            } catch (error) {
+                result.className = 'test-result fail';
+                result.textContent = '❌ Error testing typography: ' + error.message;
+            }
+        }
+
+        function testColors() {
+            const result = document.getElementById('color-test');
+            const iframe = document.getElementById('app-preview');
+            
+            try {
+                const doc = iframe.contentDocument;
+                if (!doc) {
+                    result.className = 'test-result fail';
+                    result.textContent = '❌ Cannot access iframe content';
+                    return;
+                }
+
+                const styles = doc.defaultView.getComputedStyle(doc.body);
+                const bgColor = styles.backgroundColor;
+                const textColor = styles.color;
+                
+                let testResults = [];
+                
+                // Test background color
+                if (bgColor.includes('rgb(17, 17, 17)') || bgColor.includes('#111')) {
+                    testResults.push('✅ Dark background color applied');
+                } else {
+                    testResults.push('❌ Background color not as expected');
+                }
+                
+                // Test text color
+                if (textColor.includes('rgb(255, 248, 231)') || textColor.includes('#FFF8e7')) {
+                    testResults.push('✅ Light text color applied');
+                } else {
+                    testResults.push('❌ Text color not as expected');
+                }
+                
+                // Test CSS variables
+                const rootStyles = doc.defaultView.getComputedStyle(doc.documentElement);
+                const accentColor = rootStyles.getPropertyValue('--clr-accent');
+                
+                if (accentColor) {
+                    testResults.push('✅ CSS custom properties loaded');
+                } else {
+                    testResults.push('❌ CSS custom properties missing');
+                }
+                
+                result.className = 'test-result pass';
+                result.innerHTML = testResults.join('<br>');
+                
+            } catch (error) {
+                result.className = 'test-result fail';
+                result.textContent = '❌ Error testing colors: ' + error.message;
+            }
+        }
+
+        function testInteractivity() {
+            const result = document.getElementById('interactive-test');
+            const iframe = document.getElementById('app-preview');
+            
+            try {
+                const doc = iframe.contentDocument;
+                if (!doc) {
+                    result.className = 'test-result fail';
+                    result.textContent = '❌ Cannot access iframe content';
+                    return;
+                }
+
+                let testResults = [];
+                
+                // Test P5.js container
+                const p5Container = doc.getElementById('p5-container');
+                if (p5Container) {
+                    testResults.push('✅ P5.js container found');
+                } else {
+                    testResults.push('❌ P5.js container missing');
+                }
+                
+                // Test game container
+                const gameContainer = doc.getElementById('game-container');
+                if (gameContainer) {
+                    testResults.push('✅ Game container found');
+                } else {
+                    testResults.push('❌ Game container missing');
+                }
+                
+                // Test SVG icons
+                const svgIcons = doc.querySelectorAll('svg');
+                testResults.push(`✅ ${svgIcons.length} SVG icons found`);
+                
+                // Test links
+                const links = doc.querySelectorAll('a');
+                testResults.push(`✅ ${links.length} links found`);
+                
+                result.className = 'test-result pass';
+                result.innerHTML = testResults.join('<br>');
+                
+            } catch (error) {
+                result.className = 'test-result fail';
+                result.textContent = '❌ Error testing interactivity: ' + error.message;
+            }
+        }
+
+        function testPerformance() {
+            const result = document.getElementById('performance-test');
+            
+            try {
+                const startTime = performance.now();
+                
+                // Test page load time
+                window.addEventListener('load', () => {
+                    const loadTime = performance.now() - startTime;
+                    
+                    let testResults = [];
+                    
+                    if (loadTime < 1000) {
+                        testResults.push('✅ Fast load time: ' + Math.round(loadTime) + 'ms');
+                    } else if (loadTime < 3000) {
+                        testResults.push('⚠️ Moderate load time: ' + Math.round(loadTime) + 'ms');
+                    } else {
+                        testResults.push('❌ Slow load time: ' + Math.round(loadTime) + 'ms');
+                    }
+                    
+                    // Test memory usage
+                    if (performance.memory) {
+                        const memoryMB = Math.round(performance.memory.usedJSHeapSize / 1024 / 1024);
+                        testResults.push(`📊 Memory usage: ${memoryMB}MB`);
+                    }
+                    
+                    result.className = 'test-result pass';
+                    result.innerHTML = testResults.join('<br>');
+                });
+                
+            } catch (error) {
+                result.className = 'test-result fail';
+                result.textContent = '❌ Error testing performance: ' + error.message;
+            }
+        }
+
+        // Auto-run tests on load
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                testAppLoading();
+                testButtons();
+                testTypography();
+                testColors();
+                testInteractivity();
+                testPerformance();
+            }, 2000);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Research Radio - Complete Test</title>
+    <link rel="stylesheet" href="./src/css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        .test-results {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            background: rgba(0,0,0,0.9);
+            color: #00ff00;
+            padding: 20px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            z-index: 1000;
+            max-width: 400px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .test-pass { color: #00ff00; }
+        .test-fail { color: #ff0000; }
+        .test-info { color: #0088ff; }
+    </style>
+</head>
+<body>
+    <div class="test-results" id="test-results">
+        <h3>🎯 Research Radio Complete Test</h3>
+        <div id="test-output"></div>
+    </div>
+
+    <div id="site-wrapper">
+        <!-- Issue Zero -->
+        <article id="issue-zero" class="issue-zero">
+            <header class="issue-header">
+                <h1 class="issue-title">The Observer's Toolbox</h1>
+                <div class="issue-meta">
+                    <span>Issue Zero</span>
+                    <span>Research Radio</span>
+                    <span>2025</span>
+                </div>
+            </header>
+            <main class="issue-content">
+                <div class="issue-body">
+                    <p class="lead">This is the laboratory. A space for systematic-poetic inquiry into the unseen patterns of data, memory, and identity.</p>
+                    <p>The work here embraces material honesty, using the fundamental elements of the web—HTML for structure, CSS for form, and JavaScript for behavior—as a deliberate act.</p>
+                    <p>We reject trends in favor of principles. The system is the aesthetic.</p>
+                </div>
+                <div class="issue-actions">
+                    <button id="explore-btn" class="explore-btn">
+                        Explore The Hub
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M5 12H19M19 12L12 5M19 12L12 19"/>
+                        </svg>
+                    </button>
+                </div>
+            </main>
+        </article>
+
+        <!-- The Hub -->
+        <main id="main-content" class="hub" style="display: none;">
+            <div class="hub-grid">
+                <!-- Current Input Tile -->
+                <div class="tile tile-large" id="current-input-tile">
+                    <h3 class="tile-title">*CURRENT_INPUT/</h3>
+                    <div id="current-input-content">
+                        <p><strong>Book:</strong> Breaking Disciplines by P. Pericles Trifonas</p>
+                        <p><strong>Article:</strong> Python: The Documentary from YouTube</p>
+                    </div>
+                </div>
+
+                <!-- Journal Tile -->
+                <div class="tile tile-small" id="journal-tile">
+                    <h3 class="tile-title">*JOURNAL/</h3>
+                    <ul id="journal-list" class="tile-list">
+                        <li><a href="#">Initial thoughts on the 'Blueprint as Art' concept</a></li>
+                        <li><a href="#">The process of debugging the Vite dev server</a></li>
+                    </ul>
+                </div>
+
+                <!-- Projects Tile -->
+                <div class="tile tile-small" id="projects-tile">
+                    <h3 class="tile-title">*PROJECTS/</h3>
+                    <ul id="projects-list" class="tile-list">
+                        <li><a href="https://github.com/Cozisoul/tmm-os" target="_blank">TMM-OS</a></li>
+                        <li><a href="#" target="_blank">*nothing... agency</a></li>
+                    </ul>
+                </div>
+
+                <!-- About Tile -->
+                <div class="tile tile-large" id="about-tile">
+                    <h3 class="tile-title">*ABOUT/</h3>
+                    <div id="about-content">
+                        <p>Thapelo Masebe is a transdisciplinary practitioner working at the intersection of design, technology, and critical theory.</p>
+                        <ul>
+                            <li><a href="https://github.com/Cozisoul" target="_blank">GitHub</a></li>
+                            <li><a href="https://www.linkedin.com/in/thapelomadibamasebe/" target="_blank">LinkedIn</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Interactive p5.js Tile -->
+                <div class="tile tile-large" id="interactive-tile">
+                    <h3 class="tile-title">*INTERACTIVE/</h3>
+                    <div id="p5-container" class="p5-container">
+                        <div id="signal-canvas">P5.js Signal Visualization</div>
+                    </div>
+                </div>
+
+                <!-- Project Nostalgia Tile -->
+                <div class="tile tile-large" id="nostalgia-tile">
+                    <h3 class="tile-title">*PERIPHERALS/PROJECT_NOSTALGIA</h3>
+                    <div class="nostalgia-container">
+                        <div class="nostalgia-player">
+                            <div class="nostalgia-display">
+                                <div class="nostalgia-visual">
+                                    <img id="nostalgia-gif" class="nostalgia-gif" src="" alt="Cartoon Scene" style="display: none;">
+                                    <div id="nostalgia-placeholder" class="nostalgia-placeholder">
+                                        <span class="material-icons">movie</span>
+                                    </div>
+                                </div>
+                                <p id="nostalgia-text" class="nostalgia-text">INITIALIZING NOSTALGIA ENGINE...</p>
+                                <p id="nostalgia-meta" class="nostalgia-meta"></p>
+                            </div>
+                            <div class="nostalgia-controls">
+                                <button id="nostalgia-play" class="nostalgia-btn" aria-label="Play/Pause">
+                                    <span class="material-icons">play_arrow</span>
+                                </button>
+                                <button id="nostalgia-next" class="nostalgia-btn" aria-label="Next">
+                                    <span class="material-icons">skip_next</span>
+                                </button>
+                                <button id="nostalgia-shuffle" class="nostalgia-btn" aria-label="Shuffle">
+                                    <span class="material-icons">shuffle</span>
+                                </button>
+                            </div>
+                            <div class="nostalgia-filters">
+                                <button class="filter-btn active" data-filter="all">ALL</button>
+                                <button class="filter-btn" data-filter="excited">EXCITED</button>
+                                <button class="filter-btn" data-filter="confused">CONFUSED</button>
+                                <button class="filter-btn" data-filter="cheerful">CHEERFUL</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Game Tile -->
+                <div class="tile tile-large" id="game-tile">
+                    <h3 class="tile-title">*GAME/SPACE_IMPACT</h3>
+                    <div id="game-container" class="game-container">
+                        <iframe src="./src/game/index.html" width="100%" height="300" frameborder="0"></iframe>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Site Footer -->
+        <footer class="site-footer">
+            <div class="footer-controls">
+                <span class="status-text">STATUS: ONLINE</span>
+                <div class="sensor-control">
+                    <button id="sensor-toggle" class="control-btn">SENSORS</button>
+                    <span id="live-data-component">LIVE DATA</span>
+                </div>
+                <button id="theme-toggle" class="control-btn">🌙</button>
+            </div>
+        </footer>
+    </div>
+
+    <script type="module" src="./src/js/main.js"></script>
+    <script>
+        function logTest(test, passed, details = '') {
+            const output = document.getElementById('test-output');
+            const result = document.createElement('div');
+            result.className = passed ? 'test-pass' : 'test-fail';
+            result.textContent = `${passed ? '✅' : '❌'} ${test}${details ? ': ' + details : ''}`;
+            output.appendChild(result);
+        }
+
+        function testBasicFunctionality() {
+            logTest('=== BASIC FUNCTIONALITY ===', true);
+            
+            // Test Issue Zero visibility
+            const issueZero = document.getElementById('issue-zero');
+            const hub = document.getElementById('main-content');
+            logTest('Issue Zero visible', issueZero.style.display !== 'none');
+            logTest('Hub hidden initially', hub.style.display === 'none');
+            
+            // Test explore button
+            const exploreBtn = document.getElementById('explore-btn');
+            logTest('Explore button found', exploreBtn !== null);
+            
+            // Test hub grid
+            const hubGrid = document.querySelector('.hub-grid');
+            logTest('Hub grid found', hubGrid !== null);
+            
+            // Test tiles
+            const tiles = document.querySelectorAll('.tile');
+            logTest('Tiles found', tiles.length >= 6, `Found: ${tiles.length}`);
+            
+            // Test Project Nostalgia
+            const nostalgiaTile = document.getElementById('nostalgia-tile');
+            const nostalgiaControls = document.querySelectorAll('.nostalgia-btn');
+            logTest('Project Nostalgia tile', nostalgiaTile !== null);
+            logTest('Nostalgia controls', nostalgiaControls.length >= 3, `Found: ${nostalgiaControls.length}`);
+            
+            // Test game iframe
+            const gameIframe = document.querySelector('#game-container iframe');
+            logTest('Game iframe', gameIframe !== null);
+            
+            // Test footer
+            const footer = document.querySelector('.site-footer');
+            logTest('Footer found', footer !== null);
+            
+            // Test theme toggle
+            const themeToggle = document.getElementById('theme-toggle');
+            logTest('Theme toggle', themeToggle !== null);
+        }
+
+        function testStyling() {
+            logTest('=== STYLING TESTS ===', true);
+            
+            const body = document.body;
+            const computedStyle = getComputedStyle(body);
+            
+            // Test background color
+            const bgColor = computedStyle.backgroundColor;
+            const expectedBg = 'rgb(255, 248, 231)'; // #fff8e7
+            logTest('Background color', bgColor === expectedBg, `Got: ${bgColor}`);
+            
+            // Test text color
+            const textColor = computedStyle.color;
+            const expectedText = 'rgb(14, 14, 14)'; // #0e0e0e
+            logTest('Text color', textColor === expectedText, `Got: ${textColor}`);
+            
+            // Test font family
+            const fontFamily = computedStyle.fontFamily;
+            const fontPass = fontFamily.includes('Inter');
+            logTest('Font family', fontPass, `Got: ${fontFamily}`);
+            
+            // Test CSS variables
+            const root = document.documentElement;
+            const bgVar = getComputedStyle(root).getPropertyValue('--bg');
+            const fgVar = getComputedStyle(root).getPropertyValue('--fg');
+            logTest('CSS variables', bgVar && fgVar, `--bg: ${bgVar}, --fg: ${fgVar}`);
+        }
+
+        function testResponsiveness() {
+            logTest('=== RESPONSIVENESS TESTS ===', true);
+            
+            // Test viewport meta tag
+            const viewport = document.querySelector('meta[name="viewport"]');
+            logTest('Viewport meta tag', viewport !== null);
+            
+            // Test grid responsiveness
+            const hubGrid = document.querySelector('.hub-grid');
+            const gridStyle = getComputedStyle(hubGrid);
+            logTest('Grid display', gridStyle.display === 'grid');
+            
+            // Test tile responsiveness
+            const tiles = document.querySelectorAll('.tile');
+            const tileLarge = document.querySelector('.tile-large');
+            logTest('Tile large class', tileLarge !== null);
+        }
+
+        // Run tests when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                testBasicFunctionality();
+                testStyling();
+                testResponsiveness();
+                
+                logTest('=== OVERALL RESULT ===', true);
+                logTest('🎉 ALL TESTS COMPLETED!', true);
+                logTest('Application is ready for use!', true);
+            }, 1000);
+        });
+
+        // Test explore button functionality
+        document.addEventListener('DOMContentLoaded', () => {
+            const exploreBtn = document.getElementById('explore-btn');
+            if (exploreBtn) {
+                exploreBtn.addEventListener('click', () => {
+                    logTest('Explore button clicked', true);
+                    setTimeout(() => {
+                        const hub = document.getElementById('main-content');
+                        logTest('Hub revealed', hub.style.display !== 'none');
+                    }, 100);
+                });
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en-ZA">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Research Radio</title>
+  <meta name="description" content="A laboratory for systematic-poetic inquiry." />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="alternate icon" href="favicon.ico">
+  
+  <!-- Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+  <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-XXXXXXXXXX', {
+          'anonymize_ip': true,
+          'cookie_flags': 'SameSite=None;Secure'
+      });
+  </script>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <!-- Google Icons -->
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="./src/css/style.css">
+  
+  <!-- Marked.js for markdown parsing -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body data-view="hub">
+
+  <div id="site-wrapper">
+    <div id="os-shell">
+      <header class="site-header">
+        <p class="annotation">*TMM-OS/RESEARCH-RADIO/V5.1*</p>
+        <h1>Research Radio</h1>
+      </header>
+      <main id="hub" class="hub">
+        <div class="hub-grid">
+          <section class="tile tile-large">
+            <h3 class="tile-title">*JOURNAL_LOG/</h3>
+            <ul id="journalList" class="tile-list"></ul>
+          </section>
+          <section class="tile">
+            <h3 class="tile-title">*PROJECTS_DIR/</h3>
+            <ul id="projectList" class="tile-list"></ul>
+          </section>
+          <section class="tile tile-large">
+            <h3 class="tile-title">*CURRENT_INPUT/</h3>
+            <ul id="currentList" class="tile-list"></ul>
+          </section>
+          <section id="game-tile" class="tile tile-interactive">
+            <h3 class="tile-title">*PERIPHERALS/SPACE_IMPACT</h3>
+            <div class="game-container">
+                <iframe id="game-iframe" src="./src/game/index.html" title="Space Impact Game" loading="lazy"></iframe>
+            </div>
+          </section>
+          <section class="tile tile-large">
+            <h3 class="tile-title">*ABOUT/</h3>
+            <div id="about-content"></div>
+          </section>
+          <section class="tile tile-large">
+            <h3 class="tile-title">*ESSAYS/</h3>
+            <ul id="essays-list" class="tile-list"></ul>
+          </section>
+          <section class="tile tile-large">
+            <h3 class="tile-title">*PERIPHERALS/PROJECT_NOSTALGIA</h3>
+            <div class="nostalgia-container">
+                <div class="nostalgia-player">
+                    <div class="nostalgia-display">
+                        <div class="nostalgia-visual">
+                            <img id="nostalgia-gif" class="nostalgia-gif" src="" alt="Cartoon Scene" style="display: none;">
+                            <div id="nostalgia-placeholder" class="nostalgia-placeholder">
+                                <span class="material-icons">movie</span>
+                            </div>
+                        </div>
+                        <p id="nostalgia-text" class="nostalgia-text">INITIALIZING NOSTALGIA ENGINE...</p>
+                        <p id="nostalgia-meta" class="nostalgia-meta"></p>
+                    </div>
+                    <div class="nostalgia-controls">
+                        <button id="nostalgia-play" class="nostalgia-btn" aria-label="Play/Pause">
+                            <span class="material-icons">play_arrow</span>
+                        </button>
+                        <button id="nostalgia-next" class="nostalgia-btn" aria-label="Next">
+                            <span class="material-icons">skip_next</span>
+                        </button>
+                        <button id="nostalgia-shuffle" class="nostalgia-btn" aria-label="Shuffle">
+                            <span class="material-icons">shuffle</span>
+                        </button>
+                    </div>
+                    <div class="nostalgia-filters">
+                        <button class="filter-btn active" data-filter="all">ALL</button>
+                        <button class="filter-btn" data-filter="excited">EXCITED</button>
+                        <button class="filter-btn" data-filter="confused">CONFUSED</button>
+                        <button class="filter-btn" data-filter="cheerful">CHEERFUL</button>
+                    </div>
+                </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <!-- THE MODAL (CRITICAL FIX HERE) -->
+    <div id="unifiedModal" class="modal">
+      <div class="modal-content">
+        <!-- THE MISSING BUTTON IS NOW HERE -->
+        <button id="closeModalBtn" class="close-btn" aria-label="Close"></button>
+        <div class="modal-body"></div>
+      </div>
+    </div>
+
+    <!-- Essay Modal -->
+    <div id="essay-modal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" id="close-essay-modal"></button>
+            <div class="modal-body layout-essay">
+                <div class="essay-content">
+                    <h2 id="essay-title"></h2>
+                    <p id="essay-subtitle"></p>
+                    <div id="essay-text"></div>
+                </div>
+                <div class="marginalia">
+                    <figure>
+                        <img id="essay-figure" src="" alt="">
+                        <figcaption id="essay-caption"></figcaption>
+                    </figure>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- THE FOOTER / STATUS BAR -->
+    <footer class="site-footer">
+      <div id="signal-player-container"></div>
+      <div class="footer-controls">
+        <div id="sensor-control" class="sensor-control">
+          <p class="meta" id="sensor-status">* SENSOR/FX: OFFLINE</p>
+          <button data-trigger="sensorfx">Activate</button>
+        </div>
+        <div id="live-data-component"></div>
+        <a href="cookies.html" class="control-btn">COOKIES</a>
+      </div>
+    </footer>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
+  <script type="module" src="./src/js/main.js"></script>
+  <script type="module" src="./src/js/p5-modules.js"></script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <defs>
+    <linearGradient id="gradient4" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#006400;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#00FF00;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="gradient5" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#FF4500;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#0000FF;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Animated Wave Pattern -->
+  <path d="M0,150 Q100,100 200,150 T400,150" stroke="url(#gradient4)" stroke-width="3" fill="none" opacity="0.8">
+    <animate attributeName="d" 
+             values="M0,150 Q100,100 200,150 T400,150;M0,150 Q100,200 200,150 T400,150;M0,150 Q100,100 200,150 T400,150" 
+             dur="3s" repeatCount="indefinite"/>
+  </path>
+  
+  <path d="M0,180 Q100,130 200,180 T400,180" stroke="url(#gradient5)" stroke-width="2" fill="none" opacity="0.6">
+    <animate attributeName="d" 
+             values="M0,180 Q100,130 200,180 T400,180;M0,180 Q100,230 200,180 T400,180;M0,180 Q100,130 200,180 T400,180" 
+             dur="4s" repeatCount="indefinite"/>
+  </path>
+  
+  <!-- Animated Hexagons -->
+  <g transform="translate(100, 50)">
+    <polygon points="0,-20 17.32,-10 17.32,10 0,20 -17.32,10 -17.32,-10" fill="url(#gradient4)" opacity="0.7">
+      <animateTransform attributeName="transform" type="rotate" values="0 0 0;360 0 0" dur="6s" repeatCount="indefinite"/>
+    </polygon>
+  </g>
+  
+  <g transform="translate(300, 200)">
+    <polygon points="0,-15 12.99,-7.5 12.99,7.5 0,15 -12.99,7.5 -12.99,-7.5" fill="url(#gradient5)" opacity="0.6">
+      <animateTransform attributeName="transform" type="rotate" values="0 0 0;-360 0 0" dur="8s" repeatCount="indefinite"/>
+    </polygon>
+  </g>
+  
+  <!-- Animated Dots -->
+  <circle cx="50" cy="50" r="3" fill="url(#gradient4)">
+    <animate attributeName="r" values="3;8;3" dur="2s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0.5;1;0.5" dur="2s" repeatCount="indefinite"/>
+  </circle>
+  
+  <circle cx="350" cy="80" r="4" fill="url(#gradient5)">
+    <animate attributeName="r" values="4;10;4" dur="2.5s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0.6;1;0.6" dur="2.5s" repeatCount="indefinite"/>
+  </circle>
+  
+  <circle cx="200" cy="250" r="2" fill="url(#gradient4)">
+    <animate attributeName="r" values="2;6;2" dur="3s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0.4;1;0.4" dur="3s" repeatCount="indefinite"/>
+  </circle>
+  
+  <!-- Animated Text -->
+  <text x="200" y="30" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="18" fill="url(#gradient4)" opacity="0.9">
+    <animate attributeName="opacity" values="0.9;0.3;0.9" dur="5s" repeatCount="indefinite"/>
+    TMM-OS
+  </text>
+</svg>
