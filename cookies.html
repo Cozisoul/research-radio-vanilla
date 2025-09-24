@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cookies & Privacy - Research Radio</title>
+    <meta name="description" content="Cookies and privacy policy for Research Radio - A laboratory for systematic-poetic inquiry." />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://your-domain.com/cookies.html" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="alternate icon" href="favicon.ico">
     <link rel="stylesheet" href="./src/css/style.css">
@@ -47,7 +50,7 @@
                     <li>All data is stored locally on your device</li>
                 </ul>
 
-                <p><strong>Last Updated:</strong> December 2024</p>
+                <p><strong>Last Updated:</strong> January 2025</p>
             </div>
 
             <div class="tile tile-large">
@@ -83,14 +86,19 @@
         </main>
 
         <footer class="site-footer">
-            <div class="footer-controls">
-                <div class="sensor-control">
-                    <span id="live-data-component">LIVE DATA: Loading...</span>
+            <div class="footer-content-wrapper">
+                <div class="footer-controls">
+                    <button id="themeToggle" class="theme-toggle" aria-label="Toggle theme">
+                        <span class="material-icons">dark_mode</span>
+                    </button>
+                    <div class="sensor-control">
+                        <span id="live-data-component">LIVE DATA: Loading...</span>
+                    </div>
                 </div>
             </div>
         </footer>
     </div>
 
-    <script type="module" src="./src/js/main.js"></script>
+    <script src="./src/js/cookies-page.js"></script>
 </body>
 </html>

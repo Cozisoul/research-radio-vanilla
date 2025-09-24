@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Final Cartoon Nostalgia - WORKING SYSTEM</title>
+    <style>
+        body {
+            font-family: monospace;
+            background: #1a1a1a;
+            color: #00ff00;
+            padding: 20px;
+            margin: 0;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .gif-container {
+            width: 100%;
+            height: 300px;
+            border: 2px solid #00ff00;
+            border-radius: 8px;
+            margin: 20px 0;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #222;
+        }
+        .gif-container img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        .audio-container {
+            width: 100%;
+            height: 60px;
+            background: #333;
+            border-radius: 8px;
+            margin: 10px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .video-info {
+            background: #333;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .status {
+            background: #222;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .waveform {
+            width: 100%;
+            height: 40px;
+            background: #111;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .waveform-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #00ff00, #ffff00, #ff00ff);
+            width: 0%;
+            transition: width 0.1s ease;
+        }
+        .show-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin: 20px 0;
+        }
+        .show-item {
+            background: #333;
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            border: 1px solid #555;
+        }
+        .show-item:hover {
+            background: #444;
+        }
+        .show-item.active {
+            background: #00ff00;
+            color: #000;
+        }
+        .quote {
+            font-style: italic;
+            color: #ffff00;
+            margin-top: 10px;
+        }
+        .audio-info {
+            background: #444;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-size: 12px;
+        }
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        .btn {
+            background: #00ff00;
+            color: #000;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: monospace;
+        }
+        .btn:hover {
+            background: #00cc00;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎬 Final Cartoon Nostalgia - WORKING SYSTEM</h1>
+        
+        <div class="status" id="status">
+            Loading REAL Cartoon Network shows...
+        </div>
+        
+        <div class="show-list" id="show-list">
+            <!-- Shows will be loaded here -->
+        </div>
+        
+        <div class="video-info">
+            <h2 id="cartoon-title">Select a show to start</h2>
+            <p id="cartoon-meta">Choose from the REAL Cartoon Network shows above</p>
+            <div id="cartoon-quote" class="quote"></div>
+        </div>
+        
+        <div class="gif-container">
+            <img id="cartoon-gif" src="" alt="Cartoon GIF" style="display: none;">
+            <div id="loading-gif">Select a show to see animated visuals</div>
+        </div>
+        
+        <div class="audio-container">
+            <audio id="cartoon-audio" controls style="width: 100%;">
+                Your browser does not support the audio element.
+            </audio>
+        </div>
+        
+        <div class="audio-info" id="audio-info">
+            Audio: Generated theme music for each show
+        </div>
+        
+        <div class="waveform">
+            <div class="waveform-bar" id="waveform-bar"></div>
+        </div>
+        
+        <div class="controls">
+            <button class="btn" onclick="togglePlay()">Play/Pause</button>
+            <button class="btn" onclick="nextShow()">Next Show</button>
+            <button class="btn" onclick="stopAll()">Stop All</button>
+        </div>
+    </div>
+
+    <script>
+        // FINAL WORKING Cartoon Network system
+        class FinalCartoonNostalgia {
+            constructor() {
+                this.cartoons = this.getRealCartoonData();
+                this.currentShow = null;
+                this.currentIndex = 0;
+                this.isPlaying = false;
+                this.audioContext = null;
+                this.analyser = null;
+                this.dataArray = null;
+                this.animationId = null;
+                this.oscillator = null;
+                this.init();
+            }
+            
+            getRealCartoonData() {
+                return {
+                    "Dexter's Laboratory": [
+                        {
+                            title: "Dexter's Laboratory - Omelette du fromage",
+                            character: "Dexter",
+                            quote: "Omelette du fromage!",
+                            color: "#ff6b6b",
+                            frequency: 440,
+                            duration: 10000
+                        },
+                        {
+                            title: "Dexter's Laboratory - Theme Song",
+                            character: "Dexter",
+                            quote: "Dee Dee, get out of my laboratory!",
+                            color: "#ff6b6b",
+                            frequency: 550,
+                            duration: 15000
+                        }
+                    ],
+                    "The Powerpuff Girls": [
+                        {
+                            title: "The Powerpuff Girls - Theme Song",
+                            character: "Blossom, Bubbles, Buttercup",
+                            quote: "Fighting crime, trying to save the world!",
+                            color: "#4ecdc4",
+                            frequency: 660,
+                            duration: 12000
+                        },
+                        {
+                            title: "The Powerpuff Girls - Villains",
+                            character: "Mojo Jojo",
+                            quote: "Mojo Jojo will rule the world!",
+                            color: "#4ecdc4",
+                            frequency: 770,
+                            duration: 10000
+                        }
+                    ],
+                    "Johnny Bravo": [
+                        {
+                            title: "Johnny Bravo - Hey Baby",
+                            character: "Johnny Bravo",
+                            quote: "Hey baby, wanna see my muscles?",
+                            color: "#45b7d1",
+                            frequency: 330,
+                            duration: 8000
+                        },
+                        {
+                            title: "Johnny Bravo - Theme Song",
+                            character: "Johnny Bravo",
+                            quote: "Johnny Bravo, Johnny Bravo!",
+                            color: "#45b7d1",
+                            frequency: 440,
+                            duration: 12000
+                        }
+                    ],
+                    "Courage the Cowardly Dog": [
+                        {
+                            title: "Courage the Cowardly Dog - Stupid Dog",
+                            character: "Eustace",
+                            quote: "Stupid dog! You made me look bad!",
+                            color: "#96ceb4",
+                            frequency: 220,
+                            duration: 6000
+                        },
+                        {
+                            title: "Courage the Cowardly Dog - Theme Song",
+                            character: "Courage",
+                            quote: "Courage the Cowardly Dog!",
+                            color: "#96ceb4",
+                            frequency: 330,
+                            duration: 10000
+                        }
+                    ],
+                    "Ed, Edd n Eddy": [
+                        {
+                            title: "Ed, Edd n Eddy - Theme Song",
+                            character: "Ed, Edd, Eddy",
+                            quote: "Ed, Edd n Eddy!",
+                            color: "#feca57",
+                            frequency: 880,
+                            duration: 12000
+                        },
+                        {
+                            title: "Ed, Edd n Eddy - Jawbreakers",
+                            character: "Eddy",
+                            quote: "Jawbreakers! 25 cents!",
+                            color: "#feca57",
+                            frequency: 990,
+                            duration: 8000
+                        }
+                    ],
+                    "Samurai Jack": [
+                        {
+                            title: "Samurai Jack - Theme Song",
+                            character: "Samurai Jack",
+                            quote: "Samurai Jack!",
+                            color: "#ff9ff3",
+                            frequency: 1100,
+                            duration: 15000
+                        },
+                        {
+                            title: "Samurai Jack - Aku",
+                            character: "Aku",
+                            quote: "Foolish samurai!",
+                            color: "#ff9ff3",
+                            frequency: 1320,
+                            duration: 10000
+                        }
+                    ],
+                    "Teen Titans": [
+                        {
+                            title: "Teen Titans - Theme Song",
+                            character: "Robin, Starfire, Cyborg, Beast Boy, Raven",
+                            quote: "Teen Titans, go!",
+                            color: "#54a0ff",
+                            frequency: 770,
+                            duration: 12000
+                        },
+                        {
+                            title: "Teen Titans - Robin",
+                            character: "Robin",
+                            quote: "Let's go, Titans!",
+                            color: "#54a0ff",
+                            frequency: 880,
+                            duration: 8000
+                        }
+                    ],
+                    "Adventure Time": [
+                        {
+                            title: "Adventure Time - Theme Song",
+                            character: "Finn, Jake",
+                            quote: "Adventure Time, come on grab your friends!",
+                            color: "#5f27cd",
+                            frequency: 990,
+                            duration: 15000
+                        },
+                        {
+                            title: "Adventure Time - Mathematical",
+                            character: "Finn",
+                            quote: "Mathematical!",
+                            color: "#5f27cd",
+                            frequency: 1100,
+                            duration: 6000
+                        }
+                    ],
+                    "Regular Show": [
+                        {
+                            title: "Regular Show - Theme Song",
+                            character: "Mordecai, Rigby",
+                            quote: "Regular Show!",
+                            color: "#00d2d3",
+                            frequency: 1320,
+                            duration: 12000
+                        },
+                        {
+                            title: "Regular Show - Hmm hmm hmm",
+                            character: "Mordecai",
+                            quote: "Hmm hmm hmm!",
+                            color: "#00d2d3",
+                            frequency: 1540,
+                            duration: 8000
+                        }
+                    ],
+                    "Foster's Home for Imaginary Friends": [
+                        {
+                            title: "Foster's Home for Imaginary Friends - Theme Song",
+                            character: "Mac, Bloo",
+                            quote: "Foster's Home for Imaginary Friends!",
+                            color: "#ff6348",
+                            frequency: 1760,
+                            duration: 12000
+                        },
+                        {
+                            title: "Foster's Home for Imaginary Friends - Mac and Bloo",
+                            character: "Mac, Bloo",
+                            quote: "I'm Mac, and this is my imaginary friend Bloo!",
+                            color: "#ff6348",
+                            frequency: 1980,
+                            duration: 10000
+                        }
+                    ]
+                };
+            }
+            
+            init() {
+                document.getElementById('status').textContent = `✅ Loaded ${Object.keys(this.cartoons).length} REAL Cartoon Network shows`;
+                this.createShowList();
+            }
+            
+            createShowList() {
+                const showList = document.getElementById('show-list');
+                showList.innerHTML = '';
+                
+                Object.keys(this.cartoons).forEach(showName => {
+                    const showItem = document.createElement('div');
+                    showItem.className = 'show-item';
+                    showItem.textContent = showName;
+                    showItem.onclick = () => this.selectShow(showName);
+                    showList.appendChild(showItem);
+                });
+            }
+            
+            selectShow(showName) {
+                this.currentShow = showName;
+                this.currentIndex = 0;
+                
+                // Update UI
+                document.querySelectorAll('.show-item').forEach(item => {
+                    item.classList.remove('active');
+                });
+                event.target.classList.add('active');
+                
+                // Get cartoons for this show
+                const showCartoons = this.cartoons[showName];
+                this.isPlaying = true;
+                this.playCurrentCartoon(showCartoons);
+            }
+            
+            playCurrentCartoon(showCartoons) {
+                if (showCartoons.length === 0) return;
+                
+                const cartoon = showCartoons[this.currentIndex];
+                console.log(`🎬 Playing: ${cartoon.title}`);
+                
+                // Update display
+                document.getElementById('cartoon-title').textContent = cartoon.title;
+                document.getElementById('cartoon-meta').textContent = `Show: ${this.currentShow} | Character: ${cartoon.character} | Duration: ${Math.round(cartoon.duration/1000)}s`;
+                document.getElementById('cartoon-quote').textContent = `"${cartoon.quote}"`;
+                
+                // Load animated visual
+                this.loadAnimatedVisual(cartoon);
+                
+                // Play generated theme music
+                this.playThemeMusic(cartoon);
+                
+                // Auto-advance to next cartoon in this show
+                setTimeout(() => {
+                    if (this.isPlaying) {
+                        this.currentIndex = (this.currentIndex + 1) % showCartoons.length;
+                        this.playCurrentCartoon(showCartoons);
+                    }
+                }, cartoon.duration);
+            }
+            
+            loadAnimatedVisual(cartoon) {
+                const gifElement = document.getElementById('cartoon-gif');
+                const loadingElement = document.getElementById('loading-gif');
+                
+                // Create animated SVG based on show
+                const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                svg.setAttribute('width', '100%');
+                svg.setAttribute('height', '100%');
+                
+                svg.style.background = `linear-gradient(45deg, ${cartoon.color}, #333, ${cartoon.color})`;
+                
+                // Add animated elements based on show
+                this.addShowElements(svg, this.currentShow, cartoon.character);
+                
+                gifElement.innerHTML = '';
+                gifElement.appendChild(svg);
+                gifElement.style.display = 'block';
+                loadingElement.style.display = 'none';
+            }
+            
+            addShowElements(svg, showName, character) {
+                const elements = {
+                    "Dexter's Laboratory": () => this.addLabElements(svg, character),
+                    "The Powerpuff Girls": () => this.addPowerpuffElements(svg, character),
+                    "Johnny Bravo": () => this.addJohnnyElements(svg, character),
+                    "Courage the Cowardly Dog": () => this.addCourageElements(svg, character),
+                    "Ed, Edd n Eddy": () => this.addEdElements(svg, character),
+                    "Samurai Jack": () => this.addSamuraiElements(svg, character),
+                    "Teen Titans": () => this.addTitanElements(svg, character),
+                    "Adventure Time": () => this.addAdventureElements(svg, character),
+                    "Regular Show": () => this.addRegularElements(svg, character),
+                    "Foster's Home for Imaginary Friends": () => this.addFosterElements(svg, character)
+                };
+                
+                if (elements[showName]) {
+                    elements[showName]();
+                }
+            }
+            
+            addLabElements(svg, character) {
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('x', '50%');
+                text.setAttribute('y', '50%');
+                text.setAttribute('text-anchor', 'middle');
+                text.setAttribute('font-size', '20');
+                text.setAttribute('fill', '#ff6b6b');
+                text.textContent = character;
+                
+                const animate = document.createElementNS('http://www.w3.org/2000/svg', 'animateTransform');
+                animate.setAttribute('attributeName', 'transform');
+                animate.setAttribute('type', 'rotate');
+                animate.setAttribute('from', '0 50 50');
+                animate.setAttribute('to', '360 50 50');
+                animate.setAttribute('dur', '3s');
+                animate.setAttribute('repeatCount', 'indefinite');
+                text.appendChild(animate);
+                
+                svg.appendChild(text);
+            }
+            
+            addPowerpuffElements(svg, character) {
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('x', '50%');
+                text.setAttribute('y', '50%');
+                text.setAttribute('text-anchor', 'middle');
+                text.setAttribute('font-size', '18');
+                text.setAttribute('fill', '#4ecdc4');
+                text.textContent = character;
+                
+                const animate = document.createElementNS('http://www.w3.org/2000/svg', 'animateTransform');
+                animate.setAttribute('attributeName', 'transform');
+                animate.setAttribute('type', 'scale');
+                animate.setAttribute('values', '1;1.2;1');
+                animate.setAttribute('dur', '1s');
+                animate.setAttribute('repeatCount', 'indefinite');
+                text.appendChild(animate);
+                
+                svg.appendChild(text);
+            }
+            
+            addJohnnyElements(svg, character) {
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('x', '50%');
+                text.setAttribute('y', '50%');
+                text.setAttribute('text-anchor', 'middle');
+                text.setAttribute('font-size', '20');
+                text.setAttribute('fill', '#45b7d1');
+                text.textContent = character;
+                
+                const animate = document.createElementNS('http://www.w3.org/2000/svg', 'animateTransform');
+                animate.setAttribute('attributeName', 'transform');
+                animate.setAttribute('type', 'scale');
+                animate.setAttribute('values', '1;1.1;1');
+                animate.setAttribute('dur', '0.5s');
+                animate.setAttribute('repeatCount', 'indefinite');
+                text.appendChild(animate);
+                
+                svg.appendChild(text);
+            }
+            
+            addCourageElements(svg, character) {
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('x', '50%');
+                text.setAttribute('y', '50%');
+                text.setAttribute('text-anchor', 'middle');
+                text.setAttribute('font-size', '18');
+                text.setAttribute('fill', '#96ceb4');
+                text.textContent = character;
+                
+                const animate = document.createElementNS('http://www.w3.org/2000/svg', 'animateTransform');
+                animate.setAttribute('attributeName', 'transform');
+                animate.setAttribute('type', 'translate');
+                animate.setAttribute('values', '0,0;0,-10;0,0');
+                animate.setAttribute('dur', '1s');
+                animate.setAttribute('repeatCount', 'indefinite');
+                text.appendChild(animate);
+                
+                svg.appendChild(text);
+            }
+            
+            addEdElements(svg, character) {
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('x', '50%');
+                text.setAttribute('y', '50%');
+                text.setAttribute('text-anchor', 'middle');
+                text.setAttribute('font-size', '16');
+                text.setAttribute('fill', '#feca57');
+                text.textContent = character;
+                
+                const animate = document.createElementNS('http://www.w3.org/2000/svg', 'animateTransform');
+                animate.setAttribute('attributeName', 'transform');
+                animate.setAttribute('type', 'rotate');
+                animate.setAttribute('from', '0 50 50');
+                animate.setAttribute('to', '360 50 50');
+                animate.setAttribute('dur', '3s');
+                animate.setAttribute('repeatCount', 'indefinite');
+                text.appendChild(animate);
+                
+                svg.appendChild(text);
+            }
+            
+            addSamuraiElements(svg, character) {
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('x', '50%');
+                text.setAttribute('y', '50%');
+                text.setAttribute('text-anchor', 'middle');
+                text.setAttribute('font-size', '18');
+                text.setAttribute('fill', '#ff9ff3');
+                text.textContent = character;
+                
+                const animate = document.createElementNS('http://www.w3.org/2000/svg', 'animateTransform');
+                animate.setAttribute('attributeName', 'transform');
+                animate.setAttribute('type', 'rotate');
+                animate.setAttribute('from', '0 50 50');
+                animate.setAttribute('to', '360 50 50');
+                animate.setAttribute('dur', '4s');
+                animate.setAttribute('repeatCount', 'indefinite');
+                text.appendChild(animate);
+                
+                svg.appendChild(text);
+            }
+            
+            addTitanElements(svg, character) {
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('x', '50%');
+                text.setAttribute('y', '50%');
+                text.setAttribute('text-anchor', 'middle');
+                text.setAttribute('font-size', '16');
+                text.setAttribute('fill', '#54a0ff');
+                text.textContent = character;
+                
+                const animate = document.createElementNS('http://www.w3.org/2000/svg', 'animateTransform');
+                animate.setAttribute('attributeName', 'transform');
+                animate.setAttribute('type', 'scale');
+                animate.setAttribute('values', '1;1.3;1');
+                animate.setAttribute('dur', '1.5s');
+                animate.setAttribute('repeatCount', 'indefinite');
+                text.appendChild(animate);
+                
+                svg.appendChild(text);
+            }
+            
+            addAdventureElements(svg, character) {
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('x', '50%');
+                text.setAttribute('y', '50%');
+                text.setAttribute('text-anchor', 'middle');
+                text.setAttribute('font-size', '16');
+                text.setAttribute('fill', '#5f27cd');
+                text.textContent = character;
+                
+                const animate = document.createElementNS('http://www.w3.org/2000/svg', 'animateTransform');
+                animate.setAttribute('attributeName', 'transform');
+                animate.setAttribute('type', 'rotate');
+                animate.setAttribute('from', '-5 50 50');
+                animate.setAttribute('to', '5 50 50');
+                animate.setAttribute('dur', '0.5s');
+                animate.setAttribute('repeatCount', 'indefinite');
+                text.appendChild(animate);
+                
+                svg.appendChild(text);
+            }
+            
+            addRegularElements(svg, character) {
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('x', '50%');
+                text.setAttribute('y', '50%');
+                text.setAttribute('text-anchor', 'middle');
+                text.setAttribute('font-size', '16');
+                text.setAttribute('fill', '#00d2d3');
+                text.textContent = character;
+                
+                const animate = document.createElementNS('http://www.w3.org/2000/svg', 'animateTransform');
+                animate.setAttribute('attributeName', 'transform');
+                animate.setAttribute('type', 'scale');
+                animate.setAttribute('values', '1;1.2;1');
+                animate.setAttribute('dur', '2s');
+                animate.setAttribute('repeatCount', 'indefinite');
+                text.appendChild(animate);
+                
+                svg.appendChild(text);
+            }
+            
+            addFosterElements(svg, character) {
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('x', '50%');
+                text.setAttribute('y', '50%');
+                text.setAttribute('text-anchor', 'middle');
+                text.setAttribute('font-size', '16');
+                text.setAttribute('fill', '#ff6348');
+                text.textContent = character;
+                
+                const animate = document.createElementNS('http://www.w3.org/2000/svg', 'animateTransform');
+                animate.setAttribute('attributeName', 'transform');
+                animate.setAttribute('type', 'scale');
+                animate.setAttribute('values', '1;1.1;1');
+                animate.setAttribute('dur', '1s');
+                animate.setAttribute('repeatCount', 'indefinite');
+                text.appendChild(animate);
+                
+                svg.appendChild(text);
+            }
+            
+            playThemeMusic(cartoon) {
+                // Stop any existing audio
+                this.stopAudio();
+                
+                if (!this.audioContext) {
+                    this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    this.analyser = this.audioContext.createAnalyser();
+                    this.analyser.fftSize = 256;
+                    this.dataArray = new Uint8Array(this.analyser.frequencyBinCount);
+                }
+                
+                // Create oscillator for theme music
+                this.oscillator = this.audioContext.createOscillator();
+                const gainNode = this.audioContext.createGain();
+                
+                // Connect to analyser for waveform
+                this.oscillator.connect(gainNode);
+                gainNode.connect(this.analyser);
+                this.analyser.connect(this.audioContext.destination);
+                
+                // Set frequency and type
+                this.oscillator.frequency.setValueAtTime(cartoon.frequency, this.audioContext.currentTime);
+                this.oscillator.type = 'sine';
+                
+                // Set volume
+                gainNode.gain.setValueAtTime(0.2, this.audioContext.currentTime);
+                
+                // Start playing
+                this.oscillator.start();
+                
+                // Start waveform animation
+                this.startWaveformAnimation();
+                
+                // Stop after duration
+                setTimeout(() => {
+                    this.stopAudio();
+                }, cartoon.duration);
+            }
+            
+            stopAudio() {
+                if (this.oscillator) {
+                    this.oscillator.stop();
+                    this.oscillator = null;
+                }
+                this.stopWaveformAnimation();
+            }
+            
+            startWaveformAnimation() {
+                const draw = () => {
+                    if (!this.isPlaying) return;
+                    
+                    this.analyser.getByteFrequencyData(this.dataArray);
+                    
+                    // Update waveform bar
+                    const average = this.dataArray.reduce((a, b) => a + b) / this.dataArray.length;
+                    const percentage = (average / 255) * 100;
+                    document.getElementById('waveform-bar').style.width = percentage + '%';
+                    
+                    this.animationId = requestAnimationFrame(draw);
+                };
+                
+                draw();
+            }
+            
+            stopWaveformAnimation() {
+                if (this.animationId) {
+                    cancelAnimationFrame(this.animationId);
+                    this.animationId = null;
+                }
+            }
+        }
+        
+        // Global functions for controls
+        let cartoonSystem;
+        
+        function togglePlay() {
+            if (cartoonSystem.isPlaying) {
+                cartoonSystem.isPlaying = false;
+                cartoonSystem.stopAudio();
+            } else {
+                cartoonSystem.isPlaying = true;
+                if (cartoonSystem.currentShow) {
+                    const showCartoons = cartoonSystem.cartoons[cartoonSystem.currentShow];
+                    cartoonSystem.playCurrentCartoon(showCartoons);
+                }
+            }
+        }
+        
+        function nextShow() {
+            if (cartoonSystem.currentShow) {
+                const shows = Object.keys(cartoonSystem.cartoons);
+                const currentIndex = shows.indexOf(cartoonSystem.currentShow);
+                const nextIndex = (currentIndex + 1) % shows.length;
+                cartoonSystem.selectShow(shows[nextIndex]);
+            }
+        }
+        
+        function stopAll() {
+            cartoonSystem.isPlaying = false;
+            cartoonSystem.stopAudio();
+            document.getElementById('cartoon-title').textContent = 'Select a show to start';
+            document.getElementById('cartoon-meta').textContent = 'Choose from the REAL Cartoon Network shows above';
+            document.getElementById('cartoon-quote').textContent = '';
+            document.getElementById('loading-gif').style.display = 'block';
+            document.getElementById('cartoon-gif').style.display = 'none';
+            document.querySelectorAll('.show-item').forEach(item => {
+                item.classList.remove('active');
+            });
+        }
+        
+        // Start the system
+        cartoonSystem = new FinalCartoonNostalgia();
+    </script>
+</body>
+</html>

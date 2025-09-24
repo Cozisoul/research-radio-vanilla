@@ -1,0 +1,224 @@
+{
+  "cartoons": [
+    {
+      "id": "KJQlBJwZRj0",
+      "title": "Dexter's Laboratory - Omelette du fromage",
+      "show": "Dexter's Laboratory",
+      "character": "Dexter",
+      "duration": 30000,
+      "sentiment": "playful",
+      "color": "#ff6b6b",
+      "thumbnail": "https://i.ytimg.com/vi/KJQlBJwZRj0/hqdefault.jpg",
+      "quote": "Omelette du fromage!"
+    },
+    {
+      "id": "dQw4w9WgXcQ",
+      "title": "Dexter's Laboratory - Theme Song",
+      "show": "Dexter's Laboratory", 
+      "character": "Dexter",
+      "duration": 30000,
+      "sentiment": "nostalgic",
+      "color": "#ff6b6b",
+      "thumbnail": "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg",
+      "quote": "Dee Dee, get out of my laboratory!"
+    },
+    {
+      "id": "dQw4w9WgXcQ",
+      "title": "The Powerpuff Girls - Theme Song",
+      "show": "The Powerpuff Girls",
+      "character": "Blossom, Bubbles, Buttercup",
+      "duration": 30000,
+      "sentiment": "cheerful",
+      "color": "#4ecdc4",
+      "thumbnail": "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg",
+      "quote": "Fighting crime, trying to save the world!"
+    },
+    {
+      "id": "dQw4w9WgXcQ",
+      "title": "The Powerpuff Girls - Villains",
+      "show": "The Powerpuff Girls",
+      "character": "Mojo Jojo",
+      "duration": 30000,
+      "sentiment": "playful",
+      "color": "#4ecdc4",
+      "thumbnail": "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg",
+      "quote": "Mojo Jojo will rule the world!"
+    },
+    {
+      "id": "dQw4w9WgXcQ",
+      "title": "Johnny Bravo - Hey Baby",
+      "show": "Johnny Bravo",
+      "character": "Johnny Bravo",
+      "duration": 30000,
+      "sentiment": "playful",
+      "color": "#45b7d1",
+      "thumbnail": "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg",
+      "quote": "Hey baby, wanna see my muscles?"
+    },
+    {
+      "id": "dQw4w9WgXcQ",
+      "title": "Johnny Bravo - Theme Song",
+      "show": "Johnny Bravo",
+      "character": "Johnny Bravo",
+      "duration": 30000,
+      "sentiment": "nostalgic",
+      "color": "#45b7d1",
+      "thumbnail": "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg",
+      "quote": "Johnny Bravo, Johnny Bravo!"
+    },
+    {
+      "id": "dQw4w9WgXcQ",
+      "title": "Courage the Cowardly Dog - Stupid Dog",
+      "show": "Courage the Cowardly Dog",
+      "character": "Eustace",
+      "duration": 30000,
+      "sentiment": "whimsical",
+      "color": "#96ceb4",
+      "thumbnail": "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg",
+      "quote": "Stupid dog! You made me look bad!"
+    },
+    {
+      "id": "dQw4w9WgXcQ",
+      "title": "Courage the Cowardly Dog - Theme Song",
+      "show": "Courage the Cowardly Dog",
+      "character": "Courage",
+      "duration": 30000,
+      "sentiment": "nostalgic",
+      "color": "#96ceb4",
+      "thumbnail": "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg",
+      "quote": "Courage the Cowardly Dog!"
+    },
+    {
+      "id": "dQw4w9WgXcQ",
+      "title": "Ed, Edd n Eddy - Theme Song",
+      "show": "Ed, Edd n Eddy",
+      "character": "Ed, Edd, Eddy",
+      "duration": 30000,
+      "sentiment": "playful",
+      "color": "#feca57",
+      "thumbnail": "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg",
+      "quote": "Ed, Edd n Eddy!"
+    },
+    {
+      "id": "dQw4w9WgXcQ",
+      "title": "Ed, Edd n Eddy - Jawbreakers",
+      "show": "Ed, Edd n Eddy",
+      "character": "Eddy",
+      "duration": 30000,
+      "sentiment": "playful",
+      "color": "#feca57",
+      "thumbnail": "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg",
+      "quote": "Jawbreakers! 25 cents!"
+    },
+    {
+      "id": "dQw4w9WgXcQ",
+      "title": "Samurai Jack - Theme Song",
+      "show": "Samurai Jack",
+      "character": "Samurai Jack",
+      "duration": 30000,
+      "sentiment": "adventurous",
+      "color": "#ff9ff3",
+      "thumbnail": "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg",
+      "quote": "Samurai Jack!"
+    },
+    {
+      "id": "dQw4w9WgXcQ",
+      "title": "Samurai Jack - Aku",
+      "show": "Samurai Jack",
+      "character": "Aku",
+      "duration": 30000,
+      "sentiment": "adventurous",
+      "color": "#ff9ff3",
+      "thumbnail": "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg",
+      "quote": "Foolish samurai!"
+    },
+    {
+      "id": "dQw4w9WgXcQ",
+      "title": "Teen Titans - Theme Song",
+      "show": "Teen Titans",
+      "character": "Robin, Starfire, Cyborg, Beast Boy, Raven",
+      "duration": 30000,
+      "sentiment": "adventurous",
+      "color": "#54a0ff",
+      "thumbnail": "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg",
+      "quote": "Teen Titans, go!"
+    },
+    {
+      "id": "dQw4w9WgXcQ",
+      "title": "Teen Titans - Robin",
+      "show": "Teen Titans",
+      "character": "Robin",
+      "duration": 30000,
+      "sentiment": "adventurous",
+      "color": "#54a0ff",
+      "thumbnail": "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg",
+      "quote": "Let's go, Titans!"
+    },
+    {
+      "id": "dQw4w9WgXcQ",
+      "title": "Adventure Time - Theme Song",
+      "show": "Adventure Time",
+      "character": "Finn, Jake",
+      "duration": 30000,
+      "sentiment": "whimsical",
+      "color": "#5f27cd",
+      "thumbnail": "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg",
+      "quote": "Adventure Time, come on grab your friends!"
+    },
+    {
+      "id": "dQw4w9WgXcQ",
+      "title": "Adventure Time - Mathematical",
+      "show": "Adventure Time",
+      "character": "Finn",
+      "duration": 30000,
+      "sentiment": "whimsical",
+      "color": "#5f27cd",
+      "thumbnail": "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg",
+      "quote": "Mathematical!"
+    },
+    {
+      "id": "dQw4w9WgXcQ",
+      "title": "Regular Show - Theme Song",
+      "show": "Regular Show",
+      "character": "Mordecai, Rigby",
+      "duration": 30000,
+      "sentiment": "playful",
+      "color": "#00d2d3",
+      "thumbnail": "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg",
+      "quote": "Regular Show!"
+    },
+    {
+      "id": "dQw4w9WgXcQ",
+      "title": "Regular Show - Hmm hmm hmm",
+      "show": "Regular Show",
+      "character": "Mordecai",
+      "duration": 30000,
+      "sentiment": "playful",
+      "color": "#00d2d3",
+      "thumbnail": "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg",
+      "quote": "Hmm hmm hmm!"
+    },
+    {
+      "id": "dQw4w9WgXcQ",
+      "title": "Foster's Home for Imaginary Friends - Theme Song",
+      "show": "Foster's Home for Imaginary Friends",
+      "character": "Mac, Bloo",
+      "duration": 30000,
+      "sentiment": "cheerful",
+      "color": "#ff6348",
+      "thumbnail": "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg",
+      "quote": "Foster's Home for Imaginary Friends!"
+    },
+    {
+      "id": "dQw4w9WgXcQ",
+      "title": "Foster's Home for Imaginary Friends - Mac and Bloo",
+      "show": "Foster's Home for Imaginary Friends",
+      "character": "Mac, Bloo",
+      "duration": 30000,
+      "sentiment": "cheerful",
+      "color": "#ff6348",
+      "thumbnail": "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg",
+      "quote": "I'm Mac, and this is my imaginary friend Bloo!"
+    }
+  ]
+}

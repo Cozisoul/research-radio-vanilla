@@ -1,0 +1,106 @@
+{
+  "clips": [
+    {
+      "id": "dQw4w9WgXcQ_clip_1",
+      "video_id": "dQw4w9WgXcQ",
+      "title": "Rick Astley - Never Gonna Give You Up - Clip 1",
+      "start_time": 96.20425249628784,
+      "end_time": 106.20425249628784,
+      "duration": 10.0,
+      "show": "Music Video",
+      "character": "Rick Astley",
+      "sentiment": "nostalgic"
+    },
+    {
+      "id": "dQw4w9WgXcQ_clip_2",
+      "video_id": "dQw4w9WgXcQ",
+      "title": "Rick Astley - Never Gonna Give You Up - Clip 2",
+      "start_time": 122.73803643681828,
+      "end_time": 132.73803643681828,
+      "duration": 10.0,
+      "show": "Music Video",
+      "character": "Rick Astley",
+      "sentiment": "nostalgic"
+    },
+    {
+      "id": "dQw4w9WgXcQ_clip_3",
+      "video_id": "dQw4w9WgXcQ",
+      "title": "Rick Astley - Never Gonna Give You Up - Clip 3",
+      "start_time": 161.63428419825107,
+      "end_time": 171.63428419825107,
+      "duration": 10.0,
+      "show": "Music Video",
+      "character": "Rick Astley",
+      "sentiment": "nostalgic"
+    },
+    {
+      "id": "jNQXAC9IVRw_clip_1",
+      "video_id": "jNQXAC9IVRw",
+      "title": "Me at the zoo - Clip 1",
+      "start_time": 1.222944714970723,
+      "end_time": 11.222944714970723,
+      "duration": 10.0,
+      "show": "YouTube",
+      "character": "Jawed Karim",
+      "sentiment": "historic"
+    },
+    {
+      "id": "jNQXAC9IVRw_clip_2",
+      "video_id": "jNQXAC9IVRw",
+      "title": "Me at the zoo - Clip 2",
+      "start_time": 6.393175956220718,
+      "end_time": 16.393175956220716,
+      "duration": 9.999999999999998,
+      "show": "YouTube",
+      "character": "Jawed Karim",
+      "sentiment": "historic"
+    },
+    {
+      "id": "jNQXAC9IVRw_clip_3",
+      "video_id": "jNQXAC9IVRw",
+      "title": "Me at the zoo - Clip 3",
+      "start_time": 2.7397472320200738,
+      "end_time": 12.739747232020074,
+      "duration": 10.0,
+      "show": "YouTube",
+      "character": "Jawed Karim",
+      "sentiment": "historic"
+    },
+    {
+      "id": "9bZkp7q19f0_clip_1",
+      "video_id": "9bZkp7q19f0",
+      "title": "PSY - GANGNAM STYLE - Clip 1",
+      "start_time": 169.87840824130453,
+      "end_time": 179.87840824130453,
+      "duration": 10.0,
+      "show": "Music Video",
+      "character": "PSY",
+      "sentiment": "energetic"
+    },
+    {
+      "id": "9bZkp7q19f0_clip_2",
+      "video_id": "9bZkp7q19f0",
+      "title": "PSY - GANGNAM STYLE - Clip 2",
+      "start_time": 81.62077055390326,
+      "end_time": 91.62077055390326,
+      "duration": 10.0,
+      "show": "Music Video",
+      "character": "PSY",
+      "sentiment": "energetic"
+    },
+    {
+      "id": "9bZkp7q19f0_clip_3",
+      "video_id": "9bZkp7q19f0",
+      "title": "PSY - GANGNAM STYLE - Clip 3",
+      "start_time": 138.21094584832198,
+      "end_time": 148.21094584832198,
+      "duration": 10.0,
+      "show": "Music Video",
+      "character": "PSY",
+      "sentiment": "energetic"
+    }
+  ],
+  "metadata": {
+    "total_clips": 9
+  }
+}

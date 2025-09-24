@@ -1,0 +1,2148 @@
+/* -------------------------------------------------------------------
+ *  Research Radio – main.js
+ *  -------------------------------------------------------------------
+ *
+ *  The modal is intentionally opened by adding the `is-open` class
+ *  to the `<div id="unifiedModal">`.  The close button lives *inside*
+ *  the modal-content block so that it always stays anchored to the
+ *  dialog and cannot be lost in the page flow.
+ * ------------------------------------------------------------------- */       
+
+/* ================================================================
+ *  1️⃣  DOM CACHE
+ * ================================================================ */
+const dom = {
+  body: document.body,
+  openingModal: document.getElementById('openingModal'),
+  closeOpeningModalBtn: document.getElementById('closeOpeningModalBtn'),
+  modal: document.getElementById('unifiedModal'),
+  modalBody: document.querySelector('.modal-body'),
+  modalContentText: document.querySelector('.modal-content-text'),
+  modalImage: document.getElementById('modalImage'),
+  modalPlaceholder: document.getElementById('modalPlaceholder'),
+  closeModalBtn: document.getElementById('closeModalBtn'),
+  journalList: document.getElementById('journalList'),
+  projectList: document.getElementById('projectList'),
+  currentList: document.getElementById('currentList'),
+  liveDataComponent: document.getElementById('live-data-component'),
+  sensorControl: document.getElementById('sensor-control'),
+  signalPlayerContainer: document.getElementById('signal-player-container'),
+  // Project Nostalgia elements
+  nostalgiaText: document.getElementById('nostalgia-text'),
+  nostalgiaMeta: document.getElementById('nostalgia-meta'),
+  nostalgiaGif: document.getElementById('nostalgia-gif'),
+  nostalgiaPlaceholder: document.getElementById('nostalgia-placeholder'),
+  nostalgiaPlay: document.getElementById('nostalgia-play'),
+  nostalgiaNext: document.getElementById('nostalgia-next'),
+  nostalgiaShuffle: document.getElementById('nostalgia-shuffle'),
+  // Footer elements (will be populated dynamically)
+  signalBar: null,
+  signalStatus: null,
+  signalPlayBtn: null,
+  currentDatetime: null,
+  currentLocation: null,
+  themeToggle: null,
+  // Sensor modal elements
+  sensorModal: document.getElementById('sensorModal'),
+  closeSensorModalBtn: document.getElementById('closeSensorModalBtn'),
+  cycleEffectsBtn: document.getElementById('cycleEffects'),
+};
+
+/* ================================================================
+ *  2️⃣  STATE
+ * ================================================================ */
+
+/* ================================================================
+ *  2.2  WEBCAM SENSOR FUNCTIONS
+ * ================================================================ */
+// initializeWebcams moved to sensor-controls.js module
+
+function stopWebcams() {
+  console.log('Stopping webcams...');
+  
+  // Stop all webcam streams
+  webcamStreams.forEach(stream => {
+    stream.getTracks().forEach(track => track.stop());
+  });
+  webcamStreams = [];
+  
+  // Stop real-time processing
+  stopRealTimeProcessing();
+  
+  // Clear video element
+  const video = document.getElementById('webcam1');
+  if (video) {
+    video.srcObject = null;
+    video.style.background = 'var(--clr-border)';
+    video.style.display = 'block';
+    video.innerHTML = '';
+  }
+  
+  // Update sensor status
+  const sensorStatus = document.getElementById('sensor-status');
+  if (sensorStatus) {
+    sensorStatus.textContent = '* SENSOR/FX: OFFLINE';
+    sensorStatus.style.color = 'var(--clr-muted)';
+  }
+}
+
+// applyEffectToVideo moved to sensor-effects.js module
+
+function isAdvancedEffect(effect) {
+  const advancedEffects = ['chromatic-aberration', 'datamosh', 'halftone', 'kaleidoscope', 'wave-distort'];
+  return advancedEffects.includes(effect);
+}
+
+// Real-time processing functions moved to sensor-effects.js module
+
+// clearAllEffects moved to sensor-effects.js module
+
+function initializeEffectParameters() {
+  // Chromatic aberration slider
+  const chromaticSlider = document.getElementById('chromaticSlider');
+  const chromaticValue = document.getElementById('chromaticValue');
+  if (chromaticSlider && chromaticValue) {
+    chromaticSlider.addEventListener('input', (e) => {
+      effectParams.chromaticOffset = parseInt(e.target.value);
+      chromaticValue.textContent = effectParams.chromaticOffset;
+      if (currentEffect === 'chromatic-aberration') {
+        // Reapply effect with new parameters
+        const video = document.getElementById('webcam1');
+        if (video) {
+          applyEffectToVideo(video, currentEffect);
+        }
+      }
+    });
+  }
+  
+  // Datamosh slider
+  const datamoshSlider = document.getElementById('datamoshSlider');
+  const datamoshValue = document.getElementById('datamoshValue');
+  if (datamoshSlider && datamoshValue) {
+    datamoshSlider.addEventListener('input', (e) => {
+      effectParams.datamoshBlocks = parseInt(e.target.value);
+      datamoshValue.textContent = effectParams.datamoshBlocks;
+      if (currentEffect === 'datamosh') {
+        const video = document.getElementById('webcam1');
+        if (video) {
+          applyEffectToVideo(video, currentEffect);
+        }
+      }
+    });
+  }
+  
+  // Halftone slider
+  const halftoneSlider = document.getElementById('halftoneSlider');
+  const halftoneValue = document.getElementById('halftoneValue');
+  if (halftoneSlider && halftoneValue) {
+    halftoneSlider.addEventListener('input', (e) => {
+      effectParams.halftoneSize = parseInt(e.target.value);
+      halftoneValue.textContent = effectParams.halftoneSize;
+      if (currentEffect === 'halftone') {
+        const video = document.getElementById('webcam1');
+        if (video) {
+          applyEffectToVideo(video, currentEffect);
+        }
+      }
+    });
+  }
+  
+  // Kaleidoscope slider
+  const kaleidoscopeSlider = document.getElementById('kaleidoscopeSlider');
+  const kaleidoscopeValue = document.getElementById('kaleidoscopeValue');
+  if (kaleidoscopeSlider && kaleidoscopeValue) {
+    kaleidoscopeSlider.addEventListener('input', (e) => {
+      effectParams.kaleidoscopeSegments = parseInt(e.target.value);
+      kaleidoscopeValue.textContent = effectParams.kaleidoscopeSegments;
+      if (currentEffect === 'kaleidoscope') {
+        const video = document.getElementById('webcam1');
+        if (video) {
+          applyEffectToVideo(video, currentEffect);
+        }
+      }
+    });
+  }
+  
+  // Wave distort slider
+  const waveSlider = document.getElementById('waveSlider');
+  const waveValue = document.getElementById('waveValue');
+  if (waveSlider && waveValue) {
+    waveSlider.addEventListener('input', (e) => {
+      effectParams.waveIntensity = parseInt(e.target.value);
+      waveValue.textContent = effectParams.waveIntensity;
+      if (currentEffect === 'wave-distort') {
+        const video = document.getElementById('webcam1');
+        if (video) {
+          applyEffectToVideo(video, currentEffect);
+        }
+      }
+    });
+  }
+}
+
+function downloadWebcamFrame(camId, withEffects = true) {
+  const video = document.getElementById(`webcam${camId}`);
+  if (!video || !video.srcObject) {
+    console.log('No webcam feed available for download');
+    return;
+  }
+  
+  // Create canvas to capture frame
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  
+  // Set canvas size to video size
+  canvas.width = video.videoWidth || 320;
+  canvas.height = video.videoHeight || 240;
+  
+  // Draw video frame to canvas
+  ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+  
+  // Apply advanced effects if requested
+  if (withEffects) {
+    applyAdvancedEffectToCanvas(ctx, canvas.width, canvas.height, currentEffect);
+  }
+  
+  // Convert to blob and download
+  canvas.toBlob((blob) => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `webcam-${camId}-${withEffects ? currentEffect : 'raw'}-${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.png`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }, 'image/png');
+}
+
+function applyAdvancedEffectToCanvas(ctx, width, height, effect) {
+  const imageData = ctx.getImageData(0, 0, width, height);
+  const data = imageData.data;
+  
+  switch (effect) {
+    case 'vhs-glitch':
+      applyVHSGlitch(data, width, height);
+      break;
+    case 'pixel-sort':
+      applyPixelSort(data, width, height);
+      break;
+    case 'dither':
+      applyDithering(data, width, height);
+      break;
+    case 'chromatic-aberration':
+      applyChromaticAberration(data, width, height);
+      break;
+    case 'datamosh':
+      applyDatamosh(data, width, height);
+      break;
+    case 'halftone':
+      applyHalftone(data, width, height);
+      break;
+    case 'kaleidoscope':
+      applyKaleidoscope(data, width, height);
+      break;
+    case 'wave-distort':
+      applyWaveDistort(data, width, height);
+      break;
+  }
+  
+  ctx.putImageData(imageData, 0, 0);
+}
+
+// Advanced Effect Algorithms
+function applyVHSGlitch(data, width, height) {
+  // Chromatic aberration
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = (y * width + x) * 4;
+      const offset = Math.sin(y * 0.1) * 3;
+      const rIndex = ((y * width + Math.max(0, Math.min(width - 1, x + offset))) * 4);
+      const bIndex = ((y * width + Math.max(0, Math.min(width - 1, x - offset))) * 4);
+      
+      data[i] = data[rIndex];     // Red channel
+      data[i + 2] = data[bIndex + 2]; // Blue channel
+    }
+  }
+  
+  // Jitter bands
+  for (let band = 0; band < 5; band++) {
+    const startY = Math.random() * height;
+    const bandHeight = Math.random() * 20 + 5;
+    const jitterX = (Math.random() - 0.5) * 20;
+    
+    for (let y = startY; y < Math.min(height, startY + bandHeight); y++) {
+      for (let x = 0; x < width; x++) {
+        const i = (y * width + x) * 4;
+        const newX = Math.max(0, Math.min(width - 1, x + jitterX));
+        const newI = (y * width + newX) * 4;
+        
+        data[i] = data[newI];
+        data[i + 1] = data[newI + 1];
+        data[i + 2] = data[newI + 2];
+      }
+    }
+  }
+}
+
+function applyPixelSort(data, width, height) {
+  for (let y = 0; y < height; y += 10) {
+    const row = [];
+    for (let x = 0; x < width; x++) {
+      const i = (y * width + x) * 4;
+      row.push({
+        r: data[i],
+        g: data[i + 1],
+        b: data[i + 2],
+        a: data[i + 3],
+        brightness: (data[i] + data[i + 1] + data[i + 2]) / 3
+      });
+    }
+    
+    // Sort by brightness
+    row.sort((a, b) => a.brightness - b.brightness);
+    
+    // Write back
+    for (let x = 0; x < width; x++) {
+      const i = (y * width + x) * 4;
+      data[i] = row[x].r;
+      data[i + 1] = row[x].g;
+      data[i + 2] = row[x].b;
+      data[i + 3] = row[x].a;
+    }
+  }
+}
+
+function applyDithering(data, width, height) {
+  const bayerMatrix = [
+    [0, 32, 8, 40, 2, 34, 10, 42],
+    [48, 16, 56, 24, 50, 18, 58, 26],
+    [12, 44, 4, 36, 14, 46, 6, 38],
+    [60, 28, 52, 20, 62, 30, 54, 22],
+    [3, 35, 11, 43, 1, 33, 9, 41],
+    [51, 19, 59, 27, 49, 17, 57, 25],
+    [15, 47, 7, 39, 13, 45, 5, 37],
+    [63, 31, 55, 23, 61, 29, 53, 21]
+  ];
+  
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = (y * width + x) * 4;
+      const gray = (data[i] + data[i + 1] + data[i + 2]) / 3;
+      const threshold = bayerMatrix[y % 8][x % 8] * 4;
+      
+      const newValue = gray > threshold ? 255 : 0;
+      data[i] = newValue;
+      data[i + 1] = newValue;
+      data[i + 2] = newValue;
+    }
+  }
+}
+
+function applyChromaticAberration(data, width, height) {
+  const offset = effectParams.chromaticOffset;
+  const newData = new Uint8ClampedArray(data);
+  
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = (y * width + x) * 4;
+      
+      // Red channel offset right
+      const rX = Math.min(width - 1, x + offset);
+      const rI = (y * width + rX) * 4;
+      
+      // Blue channel offset left
+      const bX = Math.max(0, x - offset);
+      const bI = (y * width + bX) * 4;
+      
+      newData[i] = data[rI];
+      newData[i + 1] = data[i + 1];
+      newData[i + 2] = data[bI + 2];
+    }
+  }
+  
+  data.set(newData);
+}
+
+function applyDatamosh(data, width, height) {
+  // Reduced complexity for better performance
+  const maxBlocks = Math.min(effectParams.datamoshBlocks, 8); // Cap at 8 blocks max
+  for (let i = 0; i < maxBlocks; i++) {
+    const blockSize = Math.random() * 20 + 5; // Smaller blocks
+    const sourceX = Math.floor(Math.random() * (width - blockSize));
+    const sourceY = Math.floor(Math.random() * (height - blockSize));
+    const targetX = Math.floor(Math.random() * (width - blockSize));
+    const targetY = Math.floor(Math.random() * (height - blockSize));
+    
+    // Copy block with bounds checking
+    for (let y = 0; y < blockSize; y++) {
+      for (let x = 0; x < blockSize; x++) {
+        const sourceI = ((sourceY + y) * width + (sourceX + x)) * 4;
+        const targetI = ((targetY + y) * width + (targetX + x)) * 4;
+        
+        if (sourceI >= 0 && sourceI < data.length - 3 && targetI >= 0 && targetI < data.length - 3) {
+          data[targetI] = data[sourceI];
+          data[targetI + 1] = data[sourceI + 1];
+          data[targetI + 2] = data[sourceI + 2];
+        }
+      }
+    }
+  }
+}
+
+function applyHalftone(data, width, height) {
+  const dotSize = effectParams.halftoneSize;
+  const spacing = 8;
+  
+  for (let y = 0; y < height; y += spacing) {
+    for (let x = 0; x < width; x += spacing) {
+      // Sample average brightness in this area
+      let totalBrightness = 0;
+      let sampleCount = 0;
+      
+      for (let dy = 0; dy < spacing && y + dy < height; dy++) {
+        for (let dx = 0; dx < spacing && x + dx < width; dx++) {
+          const i = ((y + dy) * width + (x + dx)) * 4;
+          totalBrightness += (data[i] + data[i + 1] + data[i + 2]) / 3;
+          sampleCount++;
+        }
+      }
+      
+      const avgBrightness = totalBrightness / sampleCount;
+      const dotRadius = (avgBrightness / 255) * dotSize;
+      
+      // Draw halftone dot
+      for (let dy = -dotSize; dy <= dotSize; dy++) {
+        for (let dx = -dotSize; dx <= dotSize; dx++) {
+          const distance = Math.sqrt(dx * dx + dy * dy);
+          if (distance <= dotRadius) {
+            const px = x + dx;
+            const py = y + dy;
+            if (px >= 0 && px < width && py >= 0 && py < height) {
+              const i = (py * width + px) * 4;
+              data[i] = 0;
+              data[i + 1] = 0;
+              data[i + 2] = 0;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+function applyKaleidoscope(data, width, height) {
+  const centerX = width / 2;
+  const centerY = height / 2;
+  const segments = effectParams.kaleidoscopeSegments;
+  
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = (y * width + x) * 4;
+      
+      // Calculate angle and distance from center
+      const dx = x - centerX;
+      const dy = y - centerY;
+      const angle = Math.atan2(dy, dx);
+      const distance = Math.sqrt(dx * dx + dy * dy);
+      
+      // Mirror to first segment
+      const segmentAngle = (angle + Math.PI) % (2 * Math.PI / segments);
+      const newAngle = segmentAngle;
+      
+      // Calculate new position
+      const newX = Math.round(centerX + Math.cos(newAngle) * distance);
+      const newY = Math.round(centerY + Math.sin(newAngle) * distance);
+      
+      if (newX >= 0 && newX < width && newY >= 0 && newY < height) {
+        const newI = (newY * width + newX) * 4;
+        data[i] = data[newI];
+        data[i + 1] = data[newI + 1];
+        data[i + 2] = data[newI + 2];
+      }
+    }
+  }
+}
+
+function applyWaveDistort(data, width, height) {
+  const newData = new Uint8ClampedArray(data);
+  
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = (y * width + x) * 4;
+      
+      // Calculate wave distortion
+      const waveX = Math.sin(y * 0.05) * effectParams.waveIntensity;
+      const waveY = Math.cos(x * 0.03) * (effectParams.waveIntensity / 2);
+      
+      const newX = Math.max(0, Math.min(width - 1, x + waveX));
+      const newY = Math.max(0, Math.min(height - 1, y + waveY));
+      
+      const newI = (newY * width + newX) * 4;
+      newData[i] = data[newI];
+      newData[i + 1] = data[newI + 1];
+      newData[i + 2] = data[newI + 2];
+      newData[i + 3] = data[newI + 3];
+    }
+  }
+  
+  data.set(newData);
+}
+
+// Computer Vision Functions
+function initializeComputerVision() {
+  console.log('Initializing Computer Vision...');
+  
+  // Check if browser supports required APIs
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    console.error('Computer Vision requires camera access');
+    return false;
+  }
+  
+  // Only start if not already enabled
+  if (!computerVisionEnabled) {
+    computerVisionEnabled = true;
+    startComputerVisionAnalysis();
+    console.log('Computer Vision analysis started');
+  }
+  return true;
+}
+
+function startComputerVisionAnalysis() {
+  if (!computerVisionEnabled) return;
+  
+  const video = document.getElementById('webcam1');
+  
+  if (video && video.srcObject) {
+    analyzeVideoFrame(video, 0);
+  }
+  
+  // Continue analysis
+  requestAnimationFrame(startComputerVisionAnalysis);
+}
+
+function analyzeVideoFrame(video, camIndex) {
+  if (!video.videoWidth || !video.videoHeight) return;
+  
+  // Create canvas for analysis
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  
+  // Draw video frame
+  ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+  
+  // Get image data for analysis
+  const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  
+  // Run different analysis based on enabled features
+  if (faceDetectionEnabled) {
+    detectFaces(imageData, canvas.width, canvas.height, camIndex);
+  }
+  
+  if (objectDetectionEnabled) {
+    detectObjects(imageData, canvas.width, canvas.height, camIndex);
+  }
+  
+  if (emotionDetectionEnabled) {
+    detectEmotions(imageData, canvas.width, canvas.height, camIndex);
+  }
+  
+  if (poseDetectionEnabled) {
+    detectPoses(imageData, canvas.width, canvas.height, camIndex);
+  }
+  
+  // Color analysis
+  analyzeColors(imageData, canvas.width, canvas.height, camIndex);
+  
+  // Motion detection
+  detectMotion(imageData, canvas.width, canvas.height, camIndex);
+}
+
+function detectFaces(imageData, width, height, camIndex) {
+  // Simple face detection using brightness patterns
+  const data = imageData.data;
+  const faces = [];
+  
+  // Look for face-like patterns (simplified)
+  for (let y = 0; y < height - 50; y += 10) {
+    for (let x = 0; x < width - 50; x += 10) {
+      const faceScore = analyzeFacePattern(data, width, x, y);
+      if (faceScore > 0.7) {
+        faces.push({ x, y, width: 50, height: 50, confidence: faceScore });
+      }
+    }
+  }
+  
+  // Draw face rectangles
+  drawDetectionOverlay(camIndex, faces, 'face');
+}
+
+function analyzeFacePattern(data, width, startX, startY) {
+  let score = 0;
+  const faceWidth = 50;
+  const faceHeight = 50;
+  
+  // Check for oval-like brightness pattern
+  for (let y = 0; y < faceHeight; y++) {
+    for (let x = 0; x < faceWidth; x++) {
+      const i = ((startY + y) * width + (startX + x)) * 4;
+      const brightness = (data[i] + data[i + 1] + data[i + 2]) / 3;
+      
+      // Face center should be brighter
+      const centerX = faceWidth / 2;
+      const centerY = faceHeight / 2;
+      const distanceFromCenter = Math.sqrt((x - centerX) ** 2 + (y - centerY) ** 2);
+      const expectedBrightness = Math.max(0, 255 - distanceFromCenter * 3);
+      
+      if (Math.abs(brightness - expectedBrightness) < 50) {
+        score += 1;
+      }
+    }
+  }
+  
+  return score / (faceWidth * faceHeight);
+}
+
+function detectObjects(imageData, width, height, camIndex) {
+  const data = imageData.data;
+  const objects = [];
+  
+  // Simple object detection using edge detection
+  for (let y = 0; y < height - 30; y += 15) {
+    for (let x = 0; x < width - 30; x += 15) {
+      const edgeScore = calculateEdgeScore(data, width, x, y, 30, 30);
+      if (edgeScore > 0.6) {
+        objects.push({ x, y, width: 30, height: 30, confidence: edgeScore });
+      }
+    }
+  }
+  
+  drawDetectionOverlay(camIndex, objects, 'object');
+}
+
+function calculateEdgeScore(data, width, startX, startY, objWidth, objHeight) {
+  let edgeCount = 0;
+  let totalPixels = 0;
+  
+  for (let y = 0; y < objHeight; y++) {
+    for (let x = 0; x < objWidth; x++) {
+      if (startX + x >= width - 1 || startY + y >= data.length / (width * 4) - 1) continue;
+      
+      const i = ((startY + y) * width + (startX + x)) * 4;
+      const rightI = ((startY + y) * width + (startX + x + 1)) * 4;
+      const downI = ((startY + y + 1) * width + (startX + x)) * 4;
+      
+      const brightness = (data[i] + data[i + 1] + data[i + 2]) / 3;
+      const rightBrightness = (data[rightI] + data[rightI + 1] + data[rightI + 2]) / 3;
+      const downBrightness = (data[downI] + data[downI + 1] + data[downI + 2]) / 3;
+      
+      if (Math.abs(brightness - rightBrightness) > 30 || Math.abs(brightness - downBrightness) > 30) {
+        edgeCount++;
+      }
+      totalPixels++;
+    }
+  }
+  
+  return totalPixels > 0 ? edgeCount / totalPixels : 0;
+}
+
+function detectEmotions(imageData, width, height, camIndex) {
+  // Simplified emotion detection based on color analysis
+  const data = imageData.data;
+  const emotions = [];
+  
+  // Analyze color patterns for emotion indicators
+  let redDominance = 0;
+  let blueDominance = 0;
+  let greenDominance = 0;
+  let totalPixels = 0;
+  
+  for (let i = 0; i < data.length; i += 4) {
+    redDominance += data[i];
+    greenDominance += data[i + 1];
+    blueDominance += data[i + 2];
+    totalPixels++;
+  }
+  
+  const avgRed = redDominance / totalPixels;
+  const avgGreen = greenDominance / totalPixels;
+  const avgBlue = blueDominance / totalPixels;
+  
+  let emotion = 'neutral';
+  let confidence = 0.5;
+  
+  if (avgRed > avgBlue && avgRed > avgGreen) {
+    emotion = 'excited';
+    confidence = Math.min(0.9, (avgRed - Math.max(avgBlue, avgGreen)) / 100);
+  } else if (avgBlue > avgRed && avgBlue > avgGreen) {
+    emotion = 'calm';
+    confidence = Math.min(0.9, (avgBlue - Math.max(avgRed, avgGreen)) / 100);
+  } else if (avgGreen > avgRed && avgGreen > avgBlue) {
+    emotion = 'natural';
+    confidence = Math.min(0.9, (avgGreen - Math.max(avgRed, avgBlue)) / 100);
+  }
+  
+  emotions.push({ emotion, confidence, x: width/2, y: height/2 });
+  drawDetectionOverlay(camIndex, emotions, 'emotion');
+}
+
+function detectPoses(imageData, width, height, camIndex) {
+  // Simplified pose detection using brightness analysis
+  const data = imageData.data;
+  const poses = [];
+  
+  // Look for human-like shapes
+  for (let y = 0; y < height - 100; y += 20) {
+    for (let x = 0; x < width - 50; x += 20) {
+      const poseScore = analyzePosePattern(data, width, x, y);
+      if (poseScore > 0.6) {
+        poses.push({ x, y, width: 50, height: 100, confidence: poseScore });
+      }
+    }
+  }
+  
+  drawDetectionOverlay(camIndex, poses, 'pose');
+}
+
+function analyzePosePattern(data, width, startX, startY) {
+  let score = 0;
+  const poseWidth = 50;
+  const poseHeight = 100;
+  
+  // Look for vertical human-like pattern
+  for (let y = 0; y < poseHeight; y++) {
+    for (let x = 0; x < poseWidth; x++) {
+      const i = ((startY + y) * width + (startX + x)) * 4;
+      const brightness = (data[i] + data[i + 1] + data[i + 2]) / 3;
+      
+      // Human poses often have specific brightness patterns
+      const expectedBrightness = 128 + Math.sin(y / poseHeight * Math.PI) * 50;
+      
+      if (Math.abs(brightness - expectedBrightness) < 60) {
+        score += 1;
+      }
+    }
+  }
+  
+  return score / (poseWidth * poseHeight);
+}
+
+function analyzeColors(imageData, width, height, camIndex) {
+  const data = imageData.data;
+  let dominantColor = { r: 0, g: 0, b: 0 };
+  let totalPixels = 0;
+  
+  for (let i = 0; i < data.length; i += 4) {
+    dominantColor.r += data[i];
+    dominantColor.g += data[i + 1];
+    dominantColor.b += data[i + 2];
+    totalPixels++;
+  }
+  
+  dominantColor.r = Math.round(dominantColor.r / totalPixels);
+  dominantColor.g = Math.round(dominantColor.g / totalPixels);
+  dominantColor.b = Math.round(dominantColor.b / totalPixels);
+  
+  // Update UI with color information
+  updateColorDisplay(camIndex, dominantColor);
+}
+
+function detectMotion(imageData, width, height, camIndex) {
+  // Simple motion detection by comparing with previous frame
+  if (!window.previousFrames) window.previousFrames = {};
+  
+  const currentFrame = imageData.data;
+  const previousFrame = window.previousFrames[camIndex];
+  
+  if (previousFrame) {
+    let motionScore = 0;
+    let totalPixels = 0;
+    
+    for (let i = 0; i < currentFrame.length; i += 4) {
+      const currentBrightness = (currentFrame[i] + currentFrame[i + 1] + currentFrame[i + 2]) / 3;
+      const previousBrightness = (previousFrame[i] + previousFrame[i + 1] + previousFrame[i + 2]) / 3;
+      
+      if (Math.abs(currentBrightness - previousBrightness) > 30) {
+        motionScore++;
+      }
+      totalPixels++;
+    }
+    
+    const motionLevel = motionScore / totalPixels;
+    updateMotionDisplay(camIndex, motionLevel);
+  }
+  
+  // Store current frame for next comparison
+  window.previousFrames[camIndex] = new Uint8ClampedArray(imageData.data);
+}
+
+function drawDetectionOverlay(camIndex, detections, type) {
+  const webcamItem = document.querySelector(`[data-cam="${camIndex + 1}"]`);
+  if (!webcamItem) return;
+  
+  let overlay = webcamItem.querySelector('.detection-overlay');
+  if (!overlay) {
+    overlay = document.createElement('div');
+    overlay.className = 'detection-overlay';
+    webcamItem.appendChild(overlay);
+  }
+  
+  overlay.innerHTML = '';
+  
+  detections.forEach(detection => {
+    const box = document.createElement('div');
+    box.className = `detection-box ${type}`;
+    box.style.left = `${detection.x}px`;
+    box.style.top = `${detection.y}px`;
+    box.style.width = `${detection.width}px`;
+    box.style.height = `${detection.height}px`;
+    box.style.opacity = detection.confidence;
+    
+    const label = document.createElement('span');
+    label.className = 'detection-label';
+    label.textContent = `${type}: ${Math.round(detection.confidence * 100)}%`;
+    box.appendChild(label);
+    
+    overlay.appendChild(box);
+  });
+}
+
+function updateColorDisplay(camIndex, color) {
+  const webcamItem = document.querySelector(`[data-cam="${camIndex + 1}"]`);
+  if (!webcamItem) return;
+  
+  let colorDisplay = webcamItem.querySelector('.color-display');
+  if (!colorDisplay) {
+    colorDisplay = document.createElement('div');
+    colorDisplay.className = 'color-display';
+    webcamItem.appendChild(colorDisplay);
+  }
+  
+  colorDisplay.innerHTML = `
+    <div class="color-info">
+      <div class="color-swatch" style="background: rgb(${color.r}, ${color.g}, ${color.b})"></div>
+      <span class="color-text">RGB(${color.r}, ${color.g}, ${color.b})</span>
+    </div>
+  `;
+}
+
+function updateMotionDisplay(camIndex, motionLevel) {
+  const webcamItem = document.querySelector(`[data-cam="${camIndex + 1}"]`);
+  if (!webcamItem) return;
+  
+  let motionDisplay = webcamItem.querySelector('.motion-display');
+  if (!motionDisplay) {
+    motionDisplay = document.createElement('div');
+    motionDisplay.className = 'motion-display';
+    webcamItem.appendChild(motionDisplay);
+  }
+  
+  const motionPercent = Math.round(motionLevel * 100);
+  motionDisplay.innerHTML = `
+    <div class="motion-bar">
+      <div class="motion-fill" style="width: ${motionPercent}%"></div>
+      <span class="motion-text">Motion: ${motionPercent}%</span>
+    </div>
+  `;
+}
+
+function toggleComputerVision(cvType) {
+  const button = document.querySelector(`[data-cv="${cvType}"]`);
+  if (!button) return;
+  
+  console.log(`Toggling ${cvType}...`);
+  
+  switch (cvType) {
+    case 'face-detection':
+      faceDetectionEnabled = !faceDetectionEnabled;
+      break;
+    case 'object-detection':
+      objectDetectionEnabled = !objectDetectionEnabled;
+      break;
+    case 'emotion-detection':
+      emotionDetectionEnabled = !emotionDetectionEnabled;
+      break;
+    case 'pose-detection':
+      poseDetectionEnabled = !poseDetectionEnabled;
+      break;
+  }
+  
+  // Update button state
+  if (faceDetectionEnabled || objectDetectionEnabled || emotionDetectionEnabled || poseDetectionEnabled) {
+    button.classList.add('active');
+    if (!computerVisionEnabled) {
+      initializeComputerVision();
+    }
+  } else {
+    button.classList.remove('active');
+    if (!faceDetectionEnabled && !objectDetectionEnabled && !emotionDetectionEnabled && !poseDetectionEnabled) {
+      computerVisionEnabled = false;
+    }
+  }
+  
+  console.log(`Computer Vision - ${cvType}: ${button.classList.contains('active') ? 'ON' : 'OFF'}`);
+  console.log(`CV Status - Faces: ${faceDetectionEnabled}, Objects: ${objectDetectionEnabled}, Emotions: ${emotionDetectionEnabled}, Poses: ${poseDetectionEnabled}`);
+}
+
+/* ================================================================
+ *  2.1  GENERATIVE SIGNAL MODULE (from Research-Radio)
+ * ================================================================ */
+// Cache-busting comment to prevent duplicate declaration errors
+const GenerativeSignal = (function() {
+  let animationId;
+  const signal_patterns = [
+    (time) => `M0,25 ${Array.from({length: 100}, (_, x) => `L${x+1},${25 + Math.sin((x+1) * 0.1 + time) * 15}`).join(' ')}`,
+    (time) => `M0,25 ${Array.from({length: 100}, (_, x) => `L${x+1},${25 + (Math.sin((x+1) * 0.1 + time) * 10) + (Math.sin((x+1) * 0.2 + time * 2) * 5)}`).join(' ')}`,
+    (time) => `M0,25 ${Array.from({length: 100}, (_, x) => `L${x+1},${25 + (Math.sin((x+1) * 0.3 + time) * 12) + (Math.random() - 0.5) * 5}`).join(' ')}`,
+  ];
+
+  function start(container) {
+    if (!container) {
+      console.log('GenerativeSignal: No container found');
+    return;
+    }
+    console.log('GenerativeSignal: Starting animation for container:', container);
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute('viewBox', '0 0 100 50');
+    svg.setAttribute('width', '100%');
+    svg.setAttribute('height', '100%');
+    const path = document.createElementNS("http://www.w3.org/2000/svg", 'path');
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', 'var(--clr-accent)');
+    path.setAttribute('stroke-width', '0.5');
+    svg.appendChild(path);
+    container.innerHTML = '';
+    container.appendChild(svg);
+    const randomPattern = signal_patterns[Math.floor(Math.random() * signal_patterns.length)];
+    let time = 0;
+    function animate() {
+      time += 0.03;
+      path.setAttribute('d', randomPattern(time));
+      animationId = requestAnimationFrame(animate);
+    }
+    animate();
+  }
+
+  function stop() {
+    cancelAnimationFrame(animationId);
+  }
+  return { start, stop };
+})();
+let contentData = {};
+let activeSensor = null;
+
+// Project Nostalgia state
+let nostalgiaData = [];
+let currentNostalgiaIndex = 0;
+let isNostalgiaPlaying = false;
+let currentAudio = null;
+
+// Sensor and theme state (moved to sensor-controls.js)
+
+
+/* ================================================================
+ *  3️⃣  CONTENT RENDERING
+ * ================================================================ */
+function renderJournalEntries() {
+  if (!dom.journalList) return;
+  
+  const entries = db.journalEntries
+    .sort((a, b) => new Date(b.date) - new Date(a.date))
+    .map(entry => `
+      <li>
+        <a href="#" class="journal-link" data-entry-id="${entry.id}">
+          <div class="entry-title">${entry.title}</div>
+          <div class="entry-summary">${entry.summary}</div>
+          <div class="entry-date">${entry.date}</div>
+        </a>
+      </li>
+    `).join('');
+  
+  dom.journalList.innerHTML = entries;
+}
+
+function renderProjects() {
+  if (!dom.projectList) return;
+  
+  const projects = db.projects.map(project => `
+    <li>
+      <a href="${project.href}" target="_blank" rel="noopener noreferrer" class="project-link">
+        <div class="project-title">${project.title}</div>
+        <div class="project-note">${project.note}</div>
+      </a>
+    </li>
+  `).join('');
+  
+  dom.projectList.innerHTML = projects;
+}
+
+function renderCurrentInput() {
+  if (!dom.currentList) return;
+  
+  const items = db.currentInput.map(item => `
+    <li>
+      <div class="current-input-category">${item.category}</div>
+      <div class="input-title">${item.title}</div>
+      <div class="input-note">${item.note}</div>
+      ${item.link ? `<a href="${item.link}" target="_blank" rel="noopener noreferrer" class="input-link">View</a>` : ''}
+    </li>
+  `).join('');
+  
+  dom.currentList.innerHTML = items;
+}
+
+/* ================================================================
+ *  4️⃣  MODAL SYSTEM
+ * ================================================================ */
+function openModal(content, layoutClass = '') {
+  if (!dom.modal || !dom.modalContentText) return;
+  
+  // Set content
+  dom.modalContentText.innerHTML = content;
+  
+  // Set layout class if provided
+  if (layoutClass) {
+    dom.modalBody.className = `modal-body ${layoutClass}`;
+  } else {
+    dom.modalBody.className = 'modal-body';
+  }
+  
+  // Hide image and placeholder for journal modals
+  if (dom.modalImage && dom.modalPlaceholder) {
+    dom.modalImage.style.display = 'none';
+    dom.modalPlaceholder.style.display = 'none';
+  }
+  
+  // Hide the modal-figure section for journal modals (layout-essay)
+  if (layoutClass === 'layout-essay') {
+    const modalFigure = dom.modal.querySelector('.modal-figure');
+    if (modalFigure) {
+      modalFigure.style.display = 'none';
+    }
+  } else {
+    // Show modal-figure for other modals
+    const modalFigure = dom.modal.querySelector('.modal-figure');
+    if (modalFigure) {
+      modalFigure.style.display = 'block';
+    }
+  }
+  
+  dom.modal.classList.add('is-open');
+  dom.body.style.overflow = 'hidden';
+  
+  // Start animated signal if signal-container exists
+  const signalContainer = dom.modalContentText.querySelector('#signal-container');
+  if (signalContainer) {
+    GenerativeSignal.start(signalContainer);
+  }
+}
+
+function closeModal() {
+  if (!dom.modal) return;
+  
+  dom.modal.classList.remove('is-open');
+  dom.body.style.overflow = '';
+}
+
+/* ================================================================
+ *  4️⃣  WAVE SIGNAL GENERATION
+ * ================================================================ */
+function generateWaveSignal(entryId) {
+  // Use entryId as seed for consistent randomization
+  const seed = entryId.split('').reduce((a, b) => a + b.charCodeAt(0), 0);
+  const random = (seed) => {
+    const x = Math.sin(seed) * 10000;
+    return x - Math.floor(x);
+  };
+  
+  // Generate random wave parameters
+  const amplitude = 20 + random(seed) * 30; // 20-50
+  const frequency = 0.5 + random(seed + 1) * 2; // 0.5-2.5
+  const phase = random(seed + 2) * Math.PI * 2; // 0-2π
+  const waveType = Math.floor(random(seed + 3) * 4); // 0-3
+  
+  const width = 300;
+  const height = 200;
+  const centerY = height / 2;
+  
+  let pathData = '';
+  const points = 100;
+  
+  for (let i = 0; i <= points; i++) {
+    const x = (i / points) * width;
+    let y;
+    
+    switch (waveType) {
+      case 0: // Sine wave
+        y = centerY + amplitude * Math.sin((x / width) * frequency * Math.PI * 2 + phase);
+        break;
+      case 1: // Cosine wave
+        y = centerY + amplitude * Math.cos((x / width) * frequency * Math.PI * 2 + phase);
+        break;
+      case 2: // Square wave
+        y = centerY + amplitude * Math.sign(Math.sin((x / width) * frequency * Math.PI * 2 + phase));
+        break;
+      case 3: // Triangle wave
+        const t = ((x / width) * frequency * Math.PI * 2 + phase) % (Math.PI * 2);
+        y = centerY + amplitude * (2 * Math.abs(t / Math.PI - 1) - 1);
+        break;
+    }
+    
+    if (i === 0) {
+      pathData += `M ${x} ${y}`;
+    } else {
+      pathData += ` L ${x} ${y}`;
+    }
+  }
+  
+  return `
+    <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" style="width: 100%; height: auto; border: 1px solid var(--clr-border);">
+      <defs>
+        <linearGradient id="waveGradient-${entryId}" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" style="stop-color:var(--clr-accent);stop-opacity:0.8" />
+          <stop offset="50%" style="stop-color:var(--clr-fg);stop-opacity:0.6" />
+          <stop offset="100%" style="stop-color:var(--clr-accent);stop-opacity:0.8" />
+        </linearGradient>
+      </defs>
+      <path d="${pathData}" 
+            stroke="url(#waveGradient-${entryId})" 
+            stroke-width="2" 
+            fill="none" 
+            stroke-linecap="round" 
+            stroke-linejoin="round"/>
+      <line x1="0" y1="${centerY}" x2="${width}" y2="${centerY}" 
+            stroke="var(--clr-border)" 
+            stroke-width="1" 
+            stroke-dasharray="2,2"/>
+    </svg>
+  `;
+}
+
+/* ================================================================
+ *  5️⃣  EVENT HANDLERS
+ * ================================================================ */
+function handleJournalClick(e) {
+  e.preventDefault();
+  const entryId = e.target.closest('.journal-link')?.dataset.entryId;
+  if (!entryId) return;
+  
+  const entry = db.journalEntries.find(e => e.id == entryId);
+  if (!entry) return;
+  
+// Animated signal will be generated after modal opens
+  
+  const content = `
+    <div class="layout-essay">
+      <div class="essay-content">
+        <h2>${entry.title}</h2>
+        <p class="meta">${entry.date}</p>
+        <div>${entry.summary}</div>
+      </div>
+      <aside class="marginalia">
+        <figure id="signal-container"></figure>
+        <figcaption class="meta">FIG. ${String(entry.id).padStart(3, '0')} – LIVE SIGNAL</figcaption>
+      </aside>
+    </div>
+  `;
+  
+  openModal(content, 'layout-essay');
+}
+
+function handleProjectClick(e) {
+  // Projects open in new tabs, no modal needed
+  // Let the default link behavior work
+  return true;
+}
+
+function handleSensorToggle() {
+  const button = dom.sensorControl?.querySelector('button');
+  if (!button) return;
+  
+  if (isSensorModalOpen) {
+    closeSensorModal();
+  } else {
+    openSensorModal();
+  }
+}
+
+function openSensorModal() {
+  if (!dom.sensorModal) return;
+  
+  isSensorModalOpen = true;
+  dom.sensorModal.classList.add('is-open');
+  dom.body.style.overflow = 'hidden';
+  
+  // Initialize webcams
+  if (window.SensorControls) {
+    window.SensorControls.initializeWebcams();
+  }
+  
+  // Update button text
+  const button = dom.sensorControl?.querySelector('button');
+  if (button) button.textContent = 'Close';
+}
+
+function closeSensorModal() {
+  if (!dom.sensorModal) return;
+  
+  isSensorModalOpen = false;
+  dom.sensorModal.classList.remove('is-open');
+  dom.body.style.overflow = '';
+  
+  // Stop webcams
+  if (window.SensorControls) {
+    window.SensorControls.stopWebcams();
+  }
+  
+  // Update button text
+  const button = dom.sensorControl?.querySelector('button');
+  if (button) button.textContent = 'Activate';
+}
+
+
+
+function handleThemeToggle() {
+  // Get current theme
+  const isCurrentlyDark = dom.body.classList.contains('dark-mode');
+  
+  // Remove both classes first
+  dom.body.classList.remove('light-mode', 'dark-mode');
+  
+  // Toggle to opposite theme
+  if (isCurrentlyDark) {
+    dom.body.classList.add('light-mode');
+    localStorage.setItem('theme', 'light');
+  } else {
+    dom.body.classList.add('dark-mode');
+    localStorage.setItem('theme', 'dark');
+  }
+  
+  // Update theme toggle icon
+  const themeToggle = document.getElementById('themeToggle');
+  if (themeToggle) {
+    const icon = themeToggle.querySelector('.material-icons');
+    if (icon) {
+      // Show opposite icon (if now dark, show light icon)
+      const isNowDark = dom.body.classList.contains('dark-mode');
+      icon.textContent = isNowDark ? 'light_mode' : 'dark_mode';
+    }
+  }
+}
+
+function handleEffectChange(effect) {
+  currentEffect = effect;
+  console.log(`Changing effect to: ${effect}`);
+  
+  // Update active button
+  document.querySelectorAll('.effect-btn').forEach(btn => {
+    btn.classList.remove('active');
+    if (btn.dataset.effect === effect) {
+      btn.classList.add('active');
+    }
+  });
+  
+  // Show/hide parameter controls
+  showEffectParameters(effect);
+  
+  // Apply effect to the single webcam video
+  const video = document.getElementById('webcam1');
+  if (video) {
+    applyEffectToVideo(video, effect);
+  }
+}
+
+function showEffectParameters(effect) {
+  const parametersDiv = document.getElementById('effectParameters');
+  if (!parametersDiv) return;
+  
+  // Hide all parameter groups
+  document.querySelectorAll('.parameter-group').forEach(group => {
+    group.style.display = 'none';
+  });
+  
+  // Show parameters for current effect
+  if (effect === 'none') {
+    parametersDiv.style.display = 'none';
+  } else {
+    parametersDiv.style.display = 'block';
+    const paramGroup = document.getElementById(`${effect.replace('-', '')}Params`);
+    if (paramGroup) {
+      paramGroup.style.display = 'block';
+    }
+  }
+}
+
+function handleCycleEffects() {
+  isCyclingEffects = !isCyclingEffects;
+  
+  if (isCyclingEffects) {
+    dom.cycleEffectsBtn.classList.add('active');
+    const effects = ['none', 'chromatic-aberration', 'datamosh', 'halftone', 'kaleidoscope', 'wave-distort'];
+    let effectIndex = 0;
+    
+    effectCycleInterval = setInterval(() => {
+      handleEffectChange(effects[effectIndex]);
+      effectIndex = (effectIndex + 1) % effects.length;
+    }, 2000);
+  } else {
+    dom.cycleEffectsBtn.classList.remove('active');
+    if (effectCycleInterval) {
+      clearInterval(effectCycleInterval);
+      effectCycleInterval = null;
+    }
+  }
+}
+
+/* ================================================================
+ *  PROJECT NOSTALGIA FUNCTIONS
+ * ================================================================ */
+async function loadNostalgiaData() {
+  try {
+    const response = await fetch('./project-nostalgia/web_player/data/corpus.json');
+    const data = await response.json();
+    nostalgiaData = data.clips;
+    console.log('Nostalgia data loaded:', nostalgiaData.length, 'clips');
+    updateNostalgiaDisplay();
+  } catch (error) {
+    console.error('Failed to load nostalgia data:', error);
+    if (dom.nostalgiaText) {
+      dom.nostalgiaText.textContent = 'ERROR: Could not load nostalgia data';
+    }
+  }
+}
+
+function updateNostalgiaDisplay() {
+  if (nostalgiaData.length === 0) return;
+  
+  const clip = nostalgiaData[currentNostalgiaIndex];
+  if (!clip) return;
+  
+  if (dom.nostalgiaText) {
+    dom.nostalgiaText.textContent = `"${clip.text}"`;
+  }
+  
+  if (dom.nostalgiaMeta) {
+    dom.nostalgiaMeta.textContent = `- ${clip.character || 'Unknown'}, ${clip.show || 'Unknown'} [${clip.sentiment || ''}]`;
+  }
+  
+  // Show placeholder since we don't have actual GIFs
+  if (dom.nostalgiaGif) {
+    dom.nostalgiaGif.style.display = 'none';
+  }
+  if (dom.nostalgiaPlaceholder) {
+    dom.nostalgiaPlaceholder.style.display = 'flex';
+  }
+}
+
+function playNostalgiaClip() {
+  if (nostalgiaData.length === 0) return;
+  
+  const clip = nostalgiaData[currentNostalgiaIndex];
+  if (!clip) return;
+  
+  // Stop current audio
+  if (currentAudio) {
+    currentAudio.pause();
+    currentAudio = null;
+  }
+  
+  // Try to load actual audio file first
+  if (clip.file) {
+    currentAudio = new Audio(`./project-nostalgia/web_player/data/audio_corpus/${clip.file}`);
+    currentAudio.addEventListener('error', () => {
+      // If audio file fails to load, fall back to text-to-speech
+      console.log('Audio file not found, using text-to-speech');
+      playNostalgiaWithTTS(clip);
+    });
+    currentAudio.addEventListener('loadeddata', () => {
+      currentAudio.play();
+    });
+    currentAudio.load();
+  } else {
+    // No audio file specified, use text-to-speech
+    playNostalgiaWithTTS(clip);
+  }
+  
+  updateNostalgiaDisplay();
+}
+
+function playNostalgiaWithTTS(clip) {
+  // Use Web Speech API as fallback
+  if ('speechSynthesis' in window) {
+    const utterance = new SpeechSynthesisUtterance(clip.text);
+    utterance.rate = 1.2;
+    utterance.pitch = 1.1;
+    utterance.volume = 0.8;
+  
+  // Try to use a more expressive voice
+  const voices = speechSynthesis.getVoices();
+  const cartoonVoice = voices.find(voice =>
+    voice.name.includes('Google') ||
+    voice.name.includes('Microsoft') ||
+    voice.name.includes('Samantha')
+  );
+  
+  if (cartoonVoice) {
+      utterance.voice = cartoonVoice;
+    }
+    
+    speechSynthesis.speak(utterance);
+  }
+}
+
+function nextNostalgiaClip() {
+  currentNostalgiaIndex++;
+  if (currentNostalgiaIndex >= nostalgiaData.length) {
+    currentNostalgiaIndex = 0;
+  }
+  playNostalgiaClip();
+}
+
+function shuffleNostalgiaData() {
+  for (let i = nostalgiaData.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [nostalgiaData[i], nostalgiaData[j]] = [nostalgiaData[j], nostalgiaData[i]];
+  }
+  currentNostalgiaIndex = 0;
+  playNostalgiaClip();
+}
+
+function toggleNostalgiaPlay() {
+  isNostalgiaPlaying = !isNostalgiaPlaying;
+  
+  if (isNostalgiaPlaying) {
+    if (dom.nostalgiaPlay) {
+      const icon = dom.nostalgiaPlay.querySelector('.material-icons');
+      if (icon) icon.textContent = 'pause';
+    }
+    playNostalgiaClip();
+  } else {
+    if (dom.nostalgiaPlay) {
+      const icon = dom.nostalgiaPlay.querySelector('.material-icons');
+      if (icon) icon.textContent = 'play_arrow';
+    }
+    if (currentAudio) {
+      currentAudio.pause();
+    }
+    if ('speechSynthesis' in window) {
+      speechSynthesis.cancel();
+    }
+  }
+}
+
+function setupNostalgiaEventListeners() {
+  if (dom.nostalgiaPlay) {
+    dom.nostalgiaPlay.addEventListener('click', toggleNostalgiaPlay);
+  }
+  
+  if (dom.nostalgiaNext) {
+    dom.nostalgiaNext.addEventListener('click', nextNostalgiaClip);
+  }
+  
+  if (dom.nostalgiaShuffle) {
+    dom.nostalgiaShuffle.addEventListener('click', shuffleNostalgiaData);
+  }
+  
+  // Filter buttons
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const filter = e.target.dataset.filter;
+      
+      // Update active button
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      e.target.classList.add('active');
+      
+      // Filter data
+  if (filter === 'all') {
+        // Reset to all data
+        loadNostalgiaData();
+  } else {
+        // Filter by sentiment
+        const filteredData = nostalgiaData.filter(clip => clip.sentiment === filter);
+        if (filteredData.length > 0) {
+          nostalgiaData = filteredData;
+  currentNostalgiaIndex = 0;
+  updateNostalgiaDisplay();
+}
+      }
+    });
+  });
+}
+
+function initializeSignalPlayer() {
+  // Create signal player HTML
+  if (dom.signalPlayerContainer) {
+    dom.signalPlayerContainer.innerHTML = `
+      <div class="signal-player">
+        <span class="signal-label">SIGNAL:</span>
+        <div class="signal-visualizer">
+          <div class="signal-bar" id="signalBar"></div>
+        </div>
+        <button id="signalPlayBtn" class="signal-play-btn" aria-label="Play Signal">
+          <span class="material-icons">play_arrow</span>
+        </button>
+        <span class="signal-status" id="signalStatus">OFFLINE</span>
+      </div>
+    `;
+  }
+
+  // Animate signal bar
+  function animateSignal() {
+    const signalBar = document.getElementById('signalBar');
+    const signalStatus = document.getElementById('signalStatus');
+    
+    if (signalBar && signalStatus) {
+      const intensity = Math.random() * 100;
+      signalBar.style.width = `${intensity}%`;
+
+      if (intensity > 50) {
+        signalStatus.textContent = 'ONLINE';
+        signalStatus.style.color = 'var(--clr-success)';
+  } else {
+        signalStatus.textContent = 'OFFLINE';
+        signalStatus.style.color = 'var(--clr-muted)';
+      }
+    }
+  }
+
+  // Start signal animation
+  setInterval(animateSignal, 100);
+}
+
+function initializeDateTimeLocation() {
+  // Update datetime every second
+  function updateDateTime() {
+    if (dom.liveDataComponent) {
+      const now = new Date();
+      // Get Johannesburg time (UTC+2)
+      const johannesburgTime = new Date(now.getTime() + (2 * 60 * 60 * 1000));
+      const year = johannesburgTime.getFullYear();
+      const month = String(johannesburgTime.getMonth() + 1).padStart(2, '0');
+      const day = String(johannesburgTime.getDate()).padStart(2, '0');
+      const hours = String(johannesburgTime.getHours()).padStart(2, '0');
+      const minutes = String(johannesburgTime.getMinutes()).padStart(2, '0');
+      const seconds = String(johannesburgTime.getSeconds()).padStart(2, '0');
+      
+      const datetime = `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+      dom.liveDataComponent.innerHTML = `JOHANNESBURG - ${datetime} SAST`;
+    }
+  }
+
+  // Add theme toggle to footer controls
+  const footerControls = document.querySelector('.footer-controls');
+  if (footerControls && !document.getElementById('themeToggle')) {
+    const themeToggle = document.createElement('button');
+    themeToggle.id = 'themeToggle';
+    themeToggle.className = 'theme-toggle';
+    themeToggle.setAttribute('aria-label', 'Toggle Theme');
+    themeToggle.innerHTML = '<span class="material-icons">dark_mode</span>';
+    footerControls.insertBefore(themeToggle, footerControls.firstChild);
+    
+    // Attach event listener immediately
+    themeToggle.addEventListener('click', handleThemeToggle);
+  }
+
+  // Update datetime immediately and then every second
+  updateDateTime();
+  setInterval(updateDateTime, 1000);
+}
+
+function initializeSignalPlayButton() {
+  const signalPlayBtn = document.getElementById('signalPlayBtn');
+  if (!signalPlayBtn) return;
+
+  let isPlaying = false;
+  let signalInterval = null;
+
+  signalPlayBtn.addEventListener('click', () => {
+    if (isPlaying) {
+      // Stop playing
+      isPlaying = false;
+      signalPlayBtn.classList.remove('playing');
+      signalPlayBtn.innerHTML = '<span class="material-icons">play_arrow</span>';
+      
+      if (signalInterval) {
+        clearInterval(signalInterval);
+        signalInterval = null;
+      }
+      
+      // Reset signal bar
+      const signalBar = document.getElementById('signalBar');
+      if (signalBar) {
+        signalBar.style.width = '0%';
+      }
+      
+      const signalStatus = document.getElementById('signalStatus');
+      if (signalStatus) {
+        signalStatus.textContent = 'OFFLINE';
+        signalStatus.style.color = 'var(--clr-muted)';
+      }
+    } else {
+      // Start playing
+      isPlaying = true;
+      signalPlayBtn.classList.add('playing');
+      signalPlayBtn.innerHTML = '<span class="material-icons">pause</span>';
+      
+      // Start signal animation
+      signalInterval = setInterval(() => {
+        const signalBar = document.getElementById('signalBar');
+        const signalStatus = document.getElementById('signalStatus');
+        
+        if (signalBar && signalStatus) {
+          const intensity = Math.random() * 100;
+          signalBar.style.width = `${intensity}%`;
+
+          if (intensity > 50) {
+            signalStatus.textContent = 'ONLINE';
+            signalStatus.style.color = 'var(--clr-success)';
+          } else {
+            signalStatus.textContent = 'OFFLINE';
+            signalStatus.style.color = 'var(--clr-muted)';
+          }
+        }
+      }, 100);
+    }
+  });
+}
+
+function initializeSignalLibrary() {
+  const figureSvgs = document.querySelectorAll('.figure-svg');
+  let currentFigure = 0;
+  
+  // Show first figure by default
+  if (figureSvgs.length > 0) {
+    figureSvgs[0].style.display = 'block';
+  }
+  
+  // Cycle through figures every 4 seconds
+  setInterval(() => {
+    if (figureSvgs.length > 1) {
+      // Hide current figure
+      figureSvgs[currentFigure].style.display = 'none';
+      
+      // Move to next figure
+      currentFigure = (currentFigure + 1) % figureSvgs.length;
+      
+      // Show next figure
+      figureSvgs[currentFigure].style.display = 'block';
+    }
+  }, 4000);
+}
+
+/* ================================================================
+ *  5️⃣  OPENING MODAL HANDLER
+ * ================================================================ */
+function handleOpeningModal() {
+  if (!dom.openingModal) return;
+
+  // Close opening modal function
+  function closeOpeningModal() {
+    dom.openingModal.classList.remove('is-open');
+    dom.body.style.overflow = '';
+    console.log('Opening modal closed');
+  }
+
+  // Close button event
+  if (dom.closeOpeningModalBtn) {
+    dom.closeOpeningModalBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      closeOpeningModal();
+    });
+  }
+
+  // Keyboard event - listen to all keydown events
+  document.addEventListener('keydown', (e) => {
+    e.preventDefault();
+    closeOpeningModal();
+  }, { once: true });
+  
+  // Click event - listen to clicks anywhere on the modal
+  dom.openingModal.addEventListener('click', (e) => {
+    e.preventDefault();
+    closeOpeningModal();
+  }, { once: true });
+}
+
+function setupCollapsibleHeadings() {
+  // Get all tile titles
+  const tileTitles = document.querySelectorAll('.tile-title');
+  
+  tileTitles.forEach(title => {
+    // Make them open by default
+    title.classList.add('open');
+    
+    // Add click handler
+    title.addEventListener('click', () => {
+      const tile = title.closest('.tile');
+      const tileList = tile.querySelector('.tile-list');
+      
+      if (tileList) {
+        const isOpen = title.classList.contains('open');
+        
+        if (isOpen) {
+          title.classList.remove('open');
+          tileList.style.display = 'none';
+  } else {
+          title.classList.add('open');
+          tileList.style.display = 'block';
+        }
+      }
+    });
+  });
+}
+
+/* ================================================================
+ *  6️⃣  INITIALIZATION
+ * ================================================================ */
+function init() {
+  console.log('Research Radio v1.0 - Initializing...');
+  console.log('Database loaded:', db);
+
+  // Initialize theme
+  const savedTheme = localStorage.getItem('theme') || 'light';
+  if (savedTheme === 'dark') {
+    dom.body.classList.add('dark-mode');
+  } else {
+    dom.body.classList.add('light-mode');
+  }
+
+  // Render content first
+  renderJournalEntries();
+  renderProjects();
+  renderCurrentInput();
+  
+  // Setup collapsible headings
+  setupCollapsibleHeadings();
+
+  // Handle opening modal after everything is rendered
+  setTimeout(() => {
+    handleOpeningModal();
+    
+    // Opening modal doesn't need signal - only journals do
+  }, 100);
+  
+  // Setup event listeners
+  if (dom.journalList) {
+    dom.journalList.addEventListener('click', handleJournalClick);
+  }
+  
+  // Projects use default link behavior, no event listener needed
+  
+  if (dom.closeModalBtn) {
+    dom.closeModalBtn.addEventListener('click', closeModal);
+  }
+  
+  if (dom.modal) {
+    dom.modal.addEventListener('click', (e) => {
+      if (e.target === dom.modal) {
+        closeModal();
+      }
+    });
+  }
+  
+  if (dom.sensorControl) {
+    const button = dom.sensorControl.querySelector('button');
+    if (button) {
+      button.addEventListener('click', handleSensorToggle);
+    }
+  }
+  
+  // Theme toggle event listener is now attached immediately in initializeDateTimeLocation
+  
+  // Sensor modal close button
+  if (dom.closeSensorModalBtn) {
+    dom.closeSensorModalBtn.addEventListener('click', closeSensorModal);
+  }
+  
+  // Effect buttons
+  document.querySelectorAll('.effect-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      if (window.SensorControls) {
+        window.SensorControls.handleEffectChange(e.target.dataset.effect);
+      }
+    });
+  });
+  
+  // Cycle effects button
+  if (dom.cycleEffectsBtn) {
+    dom.cycleEffectsBtn.addEventListener('click', () => {
+      if (window.SensorControls) {
+        window.SensorControls.handleCycleEffects();
+      }
+    });
+  }
+  
+  // Clear effects button
+  const clearEffectsBtn = document.getElementById('clearEffects');
+  if (clearEffectsBtn) {
+    clearEffectsBtn.addEventListener('click', () => {
+      if (window.SensorControls) {
+        window.SensorControls.clearAllEffects();
+      }
+    });
+  }
+  
+  // Effect parameter sliders
+  if (window.SensorEffects) {
+    window.SensorEffects.initializeEffectParameters();
+  }
+  
+  // Download buttons for webcam feeds
+  document.querySelectorAll('.download-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const camId = e.target.closest('.download-btn').dataset.cam;
+      if (window.SensorControls) {
+        window.SensorControls.downloadWebcamFrame(camId);
+      }
+    });
+  });
+  
+  // Computer Vision controls
+  document.querySelectorAll('.cv-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const cvType = e.target.closest('.cv-btn').dataset.cv;
+      if (window.SensorControls) {
+        window.SensorControls.toggleComputerVision(cvType);
+      }
+    });
+  });
+  
+  // Download controls
+  document.querySelectorAll('.download-btn-raw').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      // Download raw frame
+      if (window.SensorControls) {
+        window.SensorControls.downloadWebcamFrame(1, false);
+      }
+    });
+  });
+  
+  document.querySelectorAll('.download-btn-processed').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      // Download processed frame
+      if (window.SensorControls) {
+        window.SensorControls.downloadWebcamFrame(1, true);
+      }
+    });
+  });
+  
+  // Initialize Project Nostalgia
+  loadNostalgiaData();
+  setupNostalgiaEventListeners();
+  
+        // Initialize signal player
+        initializeSignalPlayer();
+        
+        // Initialize datetime and location
+        initializeDateTimeLocation();
+        
+        // Initialize signal play button (after signal player is created)
+    setTimeout(() => {
+          initializeSignalPlayButton();
+        }, 100);
+  
+  // Initialize signal library rotation
+  initializeSignalLibrary();
+  
+  // Initialize admin system
+  setupAdminEventListeners();
+  document.addEventListener('keydown', handleAdminKeyPress);
+  
+  // Theme initialization is handled in the init() function above
+  
+  // Initialize live data
+  if (dom.liveDataComponent) {
+    dom.liveDataComponent.textContent = 'SENSOR/FX: OFFLINE';
+  }
+  
+  console.log('Research Radio v1.0 - Ready');
+}
+
+/* ================================================================
+ *  8️⃣  HIDDEN ADMIN SYSTEM
+ * ================================================================ */
+let adminKeySequence = [];
+let adminKeyPattern = ['KeyA', 'KeyD', 'KeyM', 'KeyI', 'KeyN']; // "ADMIN"
+let isAdminOpen = false;
+
+function handleAdminKeyPress(e) {
+  adminKeySequence.push(e.code);
+  
+  // Keep only the last 5 keys
+  if (adminKeySequence.length > adminKeyPattern.length) {
+    adminKeySequence.shift();
+  }
+  
+  // Check if sequence matches
+  if (adminKeySequence.length === adminKeyPattern.length) {
+    const matches = adminKeySequence.every((key, index) => key === adminKeyPattern[index]);
+    if (matches) {
+      toggleAdmin();
+      adminKeySequence = []; // Reset sequence
+    }
+  }
+}
+
+function toggleAdmin() {
+  const adminModal = document.getElementById('adminModal');
+  if (!adminModal) return;
+  
+  isAdminOpen = !isAdminOpen;
+  
+  if (isAdminOpen) {
+    adminModal.style.display = 'flex';
+    adminModal.classList.add('is-open');
+    dom.body.style.overflow = 'hidden';
+    loadAdminData();
+    } else {
+    adminModal.classList.remove('is-open');
+    setTimeout(() => {
+      adminModal.style.display = 'none';
+      dom.body.style.overflow = '';
+    }, 300);
+  }
+}
+
+function loadAdminData() {
+  // Load journal entries
+  const journalList = document.getElementById('journal-list-admin');
+  if (journalList) {
+    journalList.innerHTML = db.journalEntries.map(entry => `
+      <div class="admin-list-item">
+        <div class="admin-list-item-content">
+          <div class="admin-list-item-title">${entry.title}</div>
+          <div class="admin-list-item-meta">${entry.date} • ${entry.summary.substring(0, 50)}...</div>
+        </div>
+        <div class="admin-list-item-actions">
+          <button class="admin-btn-small" onclick="editJournal('${entry.id}')">Edit</button>
+          <button class="admin-btn-small delete" onclick="deleteJournal('${entry.id}')">Delete</button>
+        </div>
+      </div>
+    `).join('');
+  }
+  
+  // Load current inputs
+  const inputList = document.getElementById('input-list-admin');
+  if (inputList) {
+    inputList.innerHTML = db.currentInput.map((item, index) => `
+      <div class="admin-list-item">
+        <div class="admin-list-item-content">
+          <div class="admin-list-item-title">${item.title}</div>
+          <div class="admin-list-item-meta">${item.category} • ${item.note.substring(0, 50)}...</div>
+        </div>
+        <div class="admin-list-item-actions">
+          <button class="admin-btn-small" onclick="editInput(${index})">Edit</button>
+          <button class="admin-btn-small delete" onclick="deleteInput(${index})">Delete</button>
+        </div>
+      </div>
+    `).join('');
+  }
+  
+  // Load projects
+  const projectList = document.getElementById('project-list-admin');
+  if (projectList) {
+    projectList.innerHTML = db.projects.map((project, index) => `
+      <div class="admin-list-item">
+        <div class="admin-list-item-content">
+          <div class="admin-list-item-title">${project.title}</div>
+          <div class="admin-list-item-meta">${project.note.substring(0, 50)}...</div>
+        </div>
+        <div class="admin-list-item-actions">
+          <button class="admin-btn-small" onclick="editProject(${index})">Edit</button>
+          <button class="admin-btn-small delete" onclick="deleteProject(${index})">Delete</button>
+        </div>
+      </div>
+    `).join('');
+  }
+}
+
+function setupAdminEventListeners() {
+  // Admin tab switching
+  document.querySelectorAll('.admin-tab').forEach(tab => {
+    tab.addEventListener('click', (e) => {
+      const targetTab = e.target.dataset.tab;
+      
+      // Remove active from all tabs and panels
+      document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.admin-panel').forEach(p => p.classList.remove('active'));
+      
+      // Add active to clicked tab and corresponding panel
+      e.target.classList.add('active');
+      document.getElementById(`admin-${targetTab}`).classList.add('active');
+    });
+  });
+  
+  // Journal form
+  const journalForm = document.getElementById('journal-form');
+  if (journalForm) {
+    journalForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const newEntry = {
+        id: `j-${Date.now()}`,
+        date: formData.get('date'),
+        title: formData.get('title'),
+        summary: formData.get('summary')
+      };
+      
+      db.journalEntries.unshift(newEntry);
+      loadAdminData();
+      renderJournalEntries(); // Update main site
+      e.target.reset();
+    });
+  }
+  
+  // Input form
+  const inputForm = document.getElementById('input-form');
+  if (inputForm) {
+    inputForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const newInput = {
+        category: formData.get('category'),
+        title: formData.get('title'),
+        note: formData.get('note'),
+        link: formData.get('link') || null
+      };
+      
+      db.currentInput.unshift(newInput);
+      loadAdminData();
+      renderCurrentInput(); // Update main site
+      e.target.reset();
+    });
+  }
+  
+  // Project form
+  const projectForm = document.getElementById('project-form');
+  if (projectForm) {
+    projectForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const newProject = {
+        title: formData.get('title'),
+        href: formData.get('href'),
+        note: formData.get('note')
+      };
+      
+      db.projects.unshift(newProject);
+      loadAdminData();
+      renderProjects(); // Update main site
+      e.target.reset();
+    });
+  }
+  
+  // Save database button
+  const saveBtn = document.getElementById('save-database');
+  if (saveBtn) {
+    saveBtn.addEventListener('click', async () => {
+      try {
+        // Show loading state
+        saveBtn.textContent = 'Saving...';
+        saveBtn.disabled = true;
+        
+        // Save database using database manager
+        const success = await window.databaseManager.saveDatabase(window.db);
+        
+        if (success) {
+          alert('✅ Database saved successfully!\n\nIf using the download method:\n1. Download the database.js file\n2. Replace Research-Radio/src/content/database.js with the downloaded file\n3. Refresh your site to see changes');
+    } else {
+          alert('❌ Failed to save database. Please try again.');
+        }
+      } catch (error) {
+        console.error('Save error:', error);
+        alert('❌ Error saving database: ' + error.message);
+      } finally {
+        // Reset button state
+        saveBtn.textContent = 'Save Database';
+        saveBtn.disabled = false;
+      }
+    });
+  }
+  
+  // Reload database button
+  const reloadBtn = document.getElementById('reload-database');
+  if (reloadBtn) {
+    reloadBtn.addEventListener('click', () => {
+      loadAdminData();
+      renderJournalEntries();
+      renderProjects();
+      renderCurrentInput();
+    });
+  }
+  
+  // Close admin modal
+  const closeBtn = document.getElementById('closeAdminModalBtn');
+  if (closeBtn) {
+    closeBtn.addEventListener('click', () => {
+      toggleAdmin();
+    });
+  }
+}
+
+// Admin functions (global scope for onclick handlers)
+window.editJournal = function(id) {
+  const entry = db.journalEntries.find(e => e.id === id);
+  if (entry) {
+    document.getElementById('journal-title').value = entry.title;
+    document.getElementById('journal-date').value = entry.date;
+    document.getElementById('journal-summary').value = entry.summary;
+    // Scroll to form
+    document.getElementById('admin-journals').scrollIntoView();
+  }
+};
+
+window.deleteJournal = function(id) {
+  if (confirm('Are you sure you want to delete this journal entry?')) {
+    db.journalEntries = db.journalEntries.filter(e => e.id !== id);
+    loadAdminData();
+    renderJournalEntries();
+  }
+};
+
+window.editInput = function(index) {
+  const item = db.currentInput[index];
+  if (item) {
+    document.getElementById('input-category').value = item.category;
+    document.getElementById('input-title').value = item.title;
+    document.getElementById('input-note').value = item.note;
+    document.getElementById('input-link').value = item.link || '';
+    // Scroll to form
+    document.getElementById('admin-inputs').scrollIntoView();
+  }
+};
+
+window.deleteInput = function(index) {
+  if (confirm('Are you sure you want to delete this current input?')) {
+    db.currentInput.splice(index, 1);
+    loadAdminData();
+    renderCurrentInput();
+  }
+};
+
+window.editProject = function(index) {
+  const project = db.projects[index];
+  if (project) {
+    document.getElementById('project-title').value = project.title;
+    document.getElementById('project-href').value = project.href;
+    document.getElementById('project-note').value = project.note;
+    // Scroll to form
+    document.getElementById('admin-projects').scrollIntoView();
+  }
+};
+
+window.deleteProject = function(index) {
+  if (confirm('Are you sure you want to delete this project?')) {
+    db.projects.splice(index, 1);
+    loadAdminData();
+    renderProjects();
+  }
+};
+
+/* ================================================================
+ *  7️⃣  STARTUP
+ * ================================================================ */
+document.addEventListener('DOMContentLoaded', init);
+
+

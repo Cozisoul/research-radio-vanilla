@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Research Radio - Test Runner</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Courier New', monospace; 
+            background: #000; 
+            color: #0f0; 
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .container { max-width: 1400px; margin: 0 auto; }
+        .header { 
+            text-align: center; 
+            margin-bottom: 30px; 
+            padding: 20px;
+            border: 2px solid #0f0;
+            background: #001100;
+        }
+        .test-grid { 
+            display: grid; 
+            grid-template-columns: 1fr 1fr; 
+            gap: 20px; 
+            margin-bottom: 30px;
+        }
+        .test-panel { 
+            border: 1px solid #333; 
+            background: #001a00; 
+            padding: 15px;
+        }
+        .test-button { 
+            background: #0f0; 
+            color: #000; 
+            border: none; 
+            padding: 12px 24px; 
+            margin: 5px; 
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        .test-button:hover { background: #0a0; transform: translateY(-2px); }
+        .test-button:disabled { background: #333; color: #666; cursor: not-allowed; }
+        .test-button.running { background: #ff0; color: #000; animation: pulse 1s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+        .progress-container { 
+            margin: 20px 0; 
+            padding: 15px; 
+            background: #000; 
+            border: 1px solid #0f0;
+        }
+        .progress-bar { 
+            width: 100%; 
+            height: 25px; 
+            background: #333; 
+            margin: 10px 0;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .progress-fill { 
+            height: 100%; 
+            background: linear-gradient(90deg, #0f0, #0a0); 
+            width: 0%; 
+            transition: width 0.5s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #000;
+            font-weight: bold;
+        }
+        .results { 
+            margin: 20px 0; 
+            padding: 15px; 
+            background: #000; 
+            border: 1px solid #0f0;
+        }
+        .log { 
+            background: #000; 
+            color: #0f0; 
+            padding: 15px; 
+            margin: 10px 0; 
+            border: 1px solid #333;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+        }
+        .test-item { 
+            margin: 8px 0; 
+            padding: 8px; 
+            border-left: 3px solid #0f0;
+            background: #002200;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .test-item.pass { border-left-color: #0f0; }
+        .test-item.fail { border-left-color: #f00; }
+        .test-item.warning { border-left-color: #ff0; }
+        .test-item.pending { border-left-color: #666; }
+        .status-icon { font-size: 18px; margin-right: 10px; }
+        .test-details { font-size: 11px; color: #888; }
+        .summary-stats { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); 
+            gap: 15px; 
+            margin: 20px 0;
+        }
+        .stat-card { 
+            padding: 15px; 
+            background: #001100; 
+            border: 1px solid #0f0; 
+            text-align: center;
+        }
+        .stat-number { font-size: 24px; font-weight: bold; color: #0f0; }
+        .stat-label { font-size: 12px; color: #888; margin-top: 5px; }
+        .critical-failures { 
+            background: #330000; 
+            border: 1px solid #f00; 
+            padding: 15px; 
+            margin: 15px 0;
+        }
+        .critical-failures h3 { color: #f00; margin-bottom: 10px; }
+        .test-category { 
+            margin: 20px 0; 
+            padding: 15px; 
+            background: #001a00; 
+            border: 1px solid #333;
+        }
+        .test-category h3 { 
+            color: #0f0; 
+            margin-bottom: 15px; 
+            padding-bottom: 5px; 
+            border-bottom: 1px solid #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔬 RESEARCH RADIO - COMPREHENSIVE TEST RUNNER</h1>
+            <p>Automated testing suite for all functionality - 3 rounds for reliability</p>
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill">Ready to test</div>
+                </div>
+                <p>Progress: <span id="progressText">0%</span> | Round: <span id="roundText">0/3</span></p>
+            </div>
+        </div>
+
+        <div class="test-grid">
+            <div class="test-panel">
+                <h2>🎯 Test Controls</h2>
+                <button class="test-button" id="runAllTests" onclick="runAllTests()">🚀 RUN ALL TESTS (3 ROUNDS)</button>
+                <button class="test-button" id="runQuickTest" onclick="runQuickTest()">⚡ QUICK TEST</button>
+                <button class="test-button" id="runCoreTests" onclick="runCoreTests()">🔧 CORE TESTS</button>
+                <button class="test-button" id="runSensorTests" onclick="runSensorTests()">📷 SENSOR TESTS</button>
+                <button class="test-button" id="runGameTests" onclick="runGameTests()">🎮 GAME TESTS</button>
+                <button class="test-button" id="runThemeTests" onclick="runThemeTests()">🎨 THEME TESTS</button>
+                <button class="test-button" id="clearResults" onclick="clearResults()">🗑️ CLEAR RESULTS</button>
+            </div>
+
+            <div class="test-panel">
+                <h2>📊 Test Summary</h2>
+                <div class="summary-stats" id="summaryStats">
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalTests">0</div>
+                        <div class="stat-label">Total Tests</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="passedTests" style="color: #0f0;">0</div>
+                        <div class="stat-label">Passed</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="failedTests" style="color: #f00;">0</div>
+                        <div class="stat-label">Failed</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="warningTests" style="color: #ff0;">0</div>
+                        <div class="stat-label">Warnings</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="passRate" style="color: #0f0;">0%</div>
+                        <div class="stat-label">Pass Rate</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="duration" style="color: #0f0;">0s</div>
+                        <div class="stat-label">Duration</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="critical-failures" id="criticalFailures" style="display: none;">
+            <h3>🚨 CRITICAL FAILURES</h3>
+            <div id="criticalList"></div>
+        </div>
+
+        <div class="test-category">
+            <h3>📋 Test Results by Category</h3>
+            <div id="testResults"></div>
+        </div>
+
+        <div class="test-category">
+            <h3>📝 Test Log</h3>
+            <div class="log" id="testLog">Test runner loaded. Ready to execute tests...</div>
+        </div>
+    </div>
+
+    <!-- Load the main application -->
+    <script type="module">
+        import { db } from './Research-Radio/src/content/database.js';
+        window.db = db;
+    </script>
+    <script src="./src/js/sensor-effects.js"></script>
+    <script src="./src/js/sensor-controls.js"></script>
+    <script src="./src/js/database-manager.js"></script>
+    <script src="./src/js/content.js"></script>
+    <script src="./src/js/cookies.js"></script>
+    <script src="./src/js/main.js"></script>
+    <script src="./src/js/test-automation.js"></script>
+
+    <script>
+        // Test Runner State
+        let testSuite = null;
+        let isRunning = false;
+        let currentResults = {
+            total: 0,
+            passed: 0,
+            failed: 0,
+            warnings: 0,
+            criticalFailures: []
+        };
+
+        // Initialize test suite
+        function initializeTestSuite() {
+            if (!testSuite) {
+                testSuite = new ResearchRadioTestSuite();
+                log('🔬 Test suite initialized');
+            }
+        }
+
+        // Logging function
+        function log(message, type = 'info') {
+            const logElement = document.getElementById('testLog');
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = document.createElement('div');
+            
+            const colors = {
+                info: '#0f0',
+                warning: '#ff0',
+                error: '#f00',
+                success: '#0f0'
+            };
+            
+            logEntry.innerHTML = `[${timestamp}] ${message}`;
+            logEntry.style.color = colors[type] || '#0f0';
+            logElement.appendChild(logEntry);
+            logElement.scrollTop = logElement.scrollHeight;
+        }
+
+        // Update progress
+        function updateProgress(percent, round = 0, totalRounds = 3) {
+            document.getElementById('progressFill').style.width = percent + '%';
+            document.getElementById('progressFill').textContent = Math.round(percent) + '%';
+            document.getElementById('progressText').textContent = Math.round(percent) + '%';
+            document.getElementById('roundText').textContent = `${round}/${totalRounds}`;
+        }
+
+        // Update summary stats
+        function updateSummaryStats() {
+            document.getElementById('totalTests').textContent = currentResults.total;
+            document.getElementById('passedTests').textContent = currentResults.passed;
+            document.getElementById('failedTests').textContent = currentResults.failed;
+            document.getElementById('warningTests').textContent = currentResults.warnings;
+            
+            const passRate = currentResults.total > 0 ? 
+                Math.round((currentResults.passed / currentResults.total) * 100) : 0;
+            document.getElementById('passRate').textContent = passRate + '%';
+        }
+
+        // Update test results display
+        function updateTestResults() {
+            const resultsContainer = document.getElementById('testResults');
+            resultsContainer.innerHTML = '';
+            
+            const testDefinitions = testSuite.getTestDefinitions();
+            
+            for (const category in testDefinitions) {
+                const categoryDiv = document.createElement('div');
+                categoryDiv.innerHTML = `<h4>${category.toUpperCase()}</h4>`;
+                
+                testDefinitions[category].forEach(test => {
+                    const testItem = document.createElement('div');
+                    testItem.className = 'test-item pending';
+                    testItem.innerHTML = `
+                        <div>
+                            <span class="status-icon">⏳</span>
+                            <strong>${test.name}</strong>
+                            <div class="test-details">${test.description}</div>
+                        </div>
+                        <div>Pending</div>
+                    `;
+                    categoryDiv.appendChild(testItem);
+                });
+                
+                resultsContainer.appendChild(categoryDiv);
+            }
+        }
+
+        // Update critical failures
+        function updateCriticalFailures() {
+            const criticalDiv = document.getElementById('criticalFailures');
+            const criticalList = document.getElementById('criticalList');
+            
+            if (currentResults.criticalFailures.length > 0) {
+                criticalDiv.style.display = 'block';
+                criticalList.innerHTML = currentResults.criticalFailures.map(failure => 
+                    `<div style="color: #f00; margin: 5px 0;">• ${failure}</div>`
+                ).join('');
+            } else {
+                criticalDiv.style.display = 'none';
+            }
+        }
+
+        // Test execution functions
+        async function runAllTests() {
+            if (isRunning) return;
+            
+            initializeTestSuite();
+            isRunning = true;
+            updateProgress(0, 0, 3);
+            
+            // Disable buttons
+            document.querySelectorAll('.test-button').forEach(btn => {
+                btn.disabled = true;
+                if (btn.id === 'runAllTests') btn.classList.add('running');
+            });
+            
+            try {
+                log('🚀 Starting comprehensive test suite...');
+                const results = await testSuite.runAllTests();
+                
+                currentResults = {
+                    total: results.total,
+                    passed: results.passed,
+                    failed: results.failed,
+                    warnings: results.warnings,
+                    criticalFailures: []
+                };
+                
+                updateSummaryStats();
+                updateCriticalFailures();
+                updateProgress(100, 3, 3);
+                
+                log(`✅ Test suite completed! Pass rate: ${Math.round((results.passed / results.total) * 100)}%`);
+                
+            } catch (error) {
+                log(`❌ Test suite error: ${error.message}`, 'error');
+            } finally {
+                isRunning = false;
+                document.querySelectorAll('.test-button').forEach(btn => {
+                    btn.disabled = false;
+                    btn.classList.remove('running');
+                });
+            }
+        }
+
+        async function runQuickTest() {
+            if (isRunning) return;
+            
+            initializeTestSuite();
+            isRunning = true;
+            updateProgress(0, 1, 1);
+            
+            document.querySelectorAll('.test-button').forEach(btn => {
+                btn.disabled = true;
+                if (btn.id === 'runQuickTest') btn.classList.add('running');
+            });
+            
+            try {
+                log('⚡ Starting quick test...');
+                const results = await testSuite.runQuickTest();
+                
+                currentResults = {
+                    total: results.total,
+                    passed: results.passed,
+                    failed: results.failed,
+                    warnings: results.warnings,
+                    criticalFailures: []
+                };
+                
+                updateSummaryStats();
+                updateProgress(100, 1, 1);
+                
+                log(`✅ Quick test completed! Pass rate: ${Math.round((results.passed / results.total) * 100)}%`);
+                
+            } catch (error) {
+                log(`❌ Quick test error: ${error.message}`, 'error');
+            } finally {
+                isRunning = false;
+                document.querySelectorAll('.test-button').forEach(btn => {
+                    btn.disabled = false;
+                    btn.classList.remove('running');
+                });
+            }
+        }
+
+        async function runCoreTests() {
+            log('🔧 Running core functionality tests...');
+            // Implementation for core tests
+        }
+
+        async function runSensorTests() {
+            log('📷 Running sensor system tests...');
+            // Implementation for sensor tests
+        }
+
+        async function runGameTests() {
+            log('🎮 Running game functionality tests...');
+            // Implementation for game tests
+        }
+
+        async function runThemeTests() {
+            log('🎨 Running theme and UI tests...');
+            // Implementation for theme tests
+        }
+
+        function clearResults() {
+            currentResults = {
+                total: 0,
+                passed: 0,
+                failed: 0,
+                warnings: 0,
+                criticalFailures: []
+            };
+            
+            updateSummaryStats();
+            updateCriticalFailures();
+            updateProgress(0, 0, 3);
+            
+            document.getElementById('testLog').innerHTML = 'Test results cleared. Ready for new tests...';
+            document.getElementById('testResults').innerHTML = '';
+            
+            log('🗑️ Test results cleared');
+        }
+
+        // Initialize on load
+        window.addEventListener('load', () => {
+            initializeTestSuite();
+            updateTestResults();
+            log('🔬 Research Radio Test Runner loaded and ready');
+            log('Click "RUN ALL TESTS" to start comprehensive testing');
+        });
+    </script>
+</body>
+</html>

@@ -14,12 +14,54 @@ This approach is not an argument against complexity, but a demand for intentiona
   },
   
   "journalEntries": [
-    { "id": "j-1756758157969", "date": "2025-09-01", "title": "Building Research Radio", "summary": "I initially thought I'd be ready to go live with the site but it hasn't been that easy to be honest but hopefully by the 2nd of September I'll go live." },
-    { "id": "j-2025-07-10", "date": "2025-07-10", "title": "Studio Log: Process as Proof", "summary": "The act of documenting the work is becoming as important as the work itself. Adopting a 'working in public' model forces clarity and provides a layer of accountability." },
-    { "id": "j-2025-07-07", "date": "2025-07-07", "title": "MeerKAT Notes: Signal Integrity", "summary": "Deep in the MeerKAT UHF bandpass calibration data. The initial challenge is separating the astronomical signal from the systemic noise." },
-    { "id": "j-2025-07-05", "date": "2025-07-05", "title": "On Systematic Minimalism", "summary": "Revisiting the principles of Konstantin Grcic's 'Office for Design'. The idea of a practice as an 'office' rather than a 'studio' resonates deeply." },
-    { "id": 1, "date": "2025-08-15", "title": "Initial Thoughts", "summary": "Reflections on the 'Blueprint as Art' concept for the NLG case study." },
-    { "id": 2, "date": "2025-08-22", "title": "Debugging as Metaphor", "summary": "The process of debugging the Vite dev server is a perfect metaphor for systematic problem-solving." }
+    { 
+      "id": "j-1756758157969", 
+      "date": "2025-09-01", 
+      "title": "Building Research Radio", 
+      "summary": "I initially thought I'd be ready to go live with the site but it hasn't been that easy to be honest but hopefully by the 2nd of September I'll go live.", 
+      "essay": "I initially thought I'd be ready to go live with the site but it hasn't been that easy to be honest but hopefully by the 2nd of September I'll go live. The process of building a systematic approach to content management has revealed layers of complexity I hadn't anticipated. Each decision about structure, typography, and interaction design becomes a statement about the philosophy behind the work. The grid provides order, but the content must fill it with meaning. This is the challenge of systematic design—creating frameworks that are both rigid and flexible, structured yet open to interpretation. The site is not just a portfolio; it's a laboratory for exploring the intersection of data, design, and systematic thinking.",
+      "image": "https://images.unsplash.com/photo-1518709268805-4e9042af2176?w=400&h=300&fit=crop" 
+    },
+    { 
+      "id": "j-2025-07-10", 
+      "date": "2025-07-10", 
+      "title": "Studio Log: Process as Proof", 
+      "summary": "The act of documenting the work is becoming as important as the work itself. Adopting a 'working in public' model forces clarity and provides a layer of accountability.", 
+      "essay": "The act of documenting the work is becoming as important as the work itself. Adopting a 'working in public' model forces clarity and provides a layer of accountability. Every decision, every iteration, every failure becomes part of the narrative. This transparency is not about performative vulnerability—it's about the systematic documentation of process as a form of knowledge production. The studio log becomes evidence of thinking, a record of the systematic approach to problem-solving that defines the practice. In a world where final products often obscure the messy reality of creation, documenting the process reveals the method behind the madness. This is how we build trust, not through polished presentations but through honest documentation of the work as it happens.",
+      "image": "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=400&h=300&fit=crop" 
+    },
+    { 
+      "id": "j-2025-07-07", 
+      "date": "2025-07-07", 
+      "title": "MeerKAT Notes: Signal Integrity", 
+      "summary": "Deep in the MeerKAT UHF bandpass calibration data. The initial challenge is separating the astronomical signal from the systemic noise.", 
+      "essay": "Deep in the MeerKAT UHF bandpass calibration data. The initial challenge is separating the astronomical signal from the systemic noise. Radio astronomy is fundamentally about signal processing—distinguishing the faint whispers of cosmic phenomena from the cacophony of terrestrial interference. The MeerKAT telescope array generates petabytes of data, each observation a complex interplay of celestial sources, atmospheric effects, and instrumental artifacts. The calibration process is systematic, methodical, and deeply technical. But there's poetry in the precision, beauty in the systematic approach to understanding the universe. Each data point is a vote in the cosmic democracy, and our job is to count them fairly. The signal integrity work teaches us about the importance of clean data, systematic processing, and the patience required to extract meaning from noise. These principles apply far beyond radio astronomy—they're fundamental to any systematic inquiry.",
+      "image": "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=400&h=300&fit=crop" 
+    },
+    { 
+      "id": "j-2025-07-05", 
+      "date": "2025-07-05", 
+      "title": "On Systematic Minimalism", 
+      "summary": "Revisiting the principles of Konstantin Grcic's 'Office for Design'. The idea of a practice as an 'office' rather than a 'studio' resonates deeply.", 
+      "essay": "Revisiting the principles of Konstantin Grcic's 'Office for Design'. The idea of a practice as an 'office' rather than a 'studio' resonates deeply. An office suggests systematic work, structured thinking, and professional rigor. A studio implies artistic freedom, creative exploration, and individual expression. But the most interesting work happens in the space between these two modes—the systematic application of creative thinking, the structured approach to open-ended problems. Grcic's philosophy emphasizes the importance of constraints, the power of limitations to focus creative energy. In design, as in science, the most elegant solutions often emerge from the most restrictive parameters. The office becomes a laboratory for systematic creativity, where every decision is intentional, every element serves a purpose, and the process itself becomes the aesthetic. This is not minimalism for its own sake—it's minimalism as a methodology for maximum impact.",
+      "image": "https://images.unsplash.com/photo-1518709268805-4e9042af2176?w=400&h=300&fit=crop" 
+    },
+    { 
+      "id": 1, 
+      "date": "2025-08-15", 
+      "title": "Initial Thoughts", 
+      "summary": "Reflections on the 'Blueprint as Art' concept for the NLG case study.", 
+      "essay": "Reflections on the 'Blueprint as Art' concept for the NLG case study. The blueprint is typically seen as a technical document, a means to an end rather than an end in itself. But what if we treated the blueprint as the primary artifact? What if the process of documentation became the creative act? The NLG case study explores this idea through systematic documentation of the design process, revealing the hidden beauty in technical drawings, process flows, and system architectures. Each line, each notation, each structural element becomes a deliberate aesthetic choice. The blueprint becomes a form of visual poetry, where function and form merge into something greater than the sum of their parts. This approach challenges our assumptions about what constitutes 'design' and opens up new possibilities for systematic creative practice.",
+      "image": "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=400&h=300&fit=crop" 
+    },
+    { 
+      "id": 2, 
+      "date": "2025-08-22", 
+      "title": "Debugging as Metaphor", 
+      "summary": "The process of debugging the Vite dev server is a perfect metaphor for systematic problem-solving.", 
+      "essay": "The process of debugging the Vite dev server is a perfect metaphor for systematic problem-solving. Every error message is a clue, every stack trace a breadcrumb leading back to the source of the problem. The systematic approach to debugging mirrors the systematic approach to design—isolate variables, test hypotheses, iterate on solutions. The Vite server crash becomes a case study in resilience, a lesson in the importance of robust error handling and graceful degradation. But there's something deeper here about the nature of complex systems. The server failure reveals the interconnectedness of modern web development, how a small change in one part of the system can cascade through the entire architecture. This is true of any complex system, from software to society. The debugging process teaches us about the importance of understanding system boundaries, the value of modular design, and the necessity of comprehensive testing. Every bug is an opportunity to learn, every error a chance to improve the system.",
+      "image": "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=400&h=300&fit=crop" 
+    }
   ],
   
   "projects": [
@@ -28,7 +70,7 @@ This approach is not an argument against complexity, but a demand for intentiona
     { "title": "Data Science Portfolio", "href": "https://github.com/Cozisoul/DataSciencePortfolio", "note": "Coursework & projects in Python, SQL, Tableau, R, and Machine Learning." },
     { "title": "Calibrating The Cosmos (MeerKAT)", "href": "https://github.com/Cozisoul/CalibratingTheCosmos-UHF", "note": "A data pipeline for radio astronomy data from the MeerKAT telescope." },
     { "title": "TMM-WEB (Interactive CV)", "href": "https://github.com/Cozisoul/tmm-web", "note": "A systematic, interactive digital CV." },
-    { "title": "Space Impact (Refactor)", "href": "./public/game/index.html", "note": "A case study in applying the Systematic-Poetic philosophy to a classic game.","trigger": "game", "gameUrl": "public/game/index.html" }
+    { "title": "Space Impact (Refactor)", "href": "./src/game/index.html", "note": "A case study in applying the Systematic-Poetic philosophy to a classic game.","trigger": "game", "gameUrl": "src/game/index.html" }
   ],
   
   "currentInput": [

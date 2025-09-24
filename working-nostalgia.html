@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Working Project Nostalgia</title>
+    <style>
+        body {
+            font-family: monospace;
+            background: #1a1a1a;
+            color: #00ff00;
+            padding: 20px;
+            margin: 0;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .video-container {
+            width: 100%;
+            height: 300px;
+            border: 2px solid #00ff00;
+            border-radius: 8px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        .video-info {
+            background: #333;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        .status {
+            background: #222;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎬 Working Project Nostalgia</h1>
+        
+        <div class="status" id="status">
+            Loading real cartoon videos...
+        </div>
+        
+        <div class="video-info">
+            <h2 id="video-title">Loading...</h2>
+            <p id="video-meta">Loading video data...</p>
+        </div>
+        
+        <div class="video-container">
+            <iframe id="youtube-player" src="" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+        </div>
+    </div>
+
+    <script>
+        // REAL working system - no placeholders
+        class WorkingNostalgia {
+            constructor() {
+                this.videos = [];
+                this.currentIndex = 0;
+                this.isPlaying = false;
+                this.loadVideos();
+            }
+            
+            async loadVideos() {
+                try {
+                    const response = await fetch('./src/data/cartoon_content.json');
+                    const data = await response.json();
+                    this.videos = data.cartoons || [];
+                    document.getElementById('status').textContent = `✅ Loaded ${this.videos.length} real cartoon videos`;
+                    this.start();
+                } catch (error) {
+                    document.getElementById('status').textContent = `❌ Failed to load videos: ${error.message}`;
+                    // Fallback to known working video
+                    this.videos = [{
+                        id: "dQw4w9WgXcQ",
+                        title: "Rick Astley - Never Gonna Give You Up",
+                        show: "Music Video",
+                        duration: 30000
+                    }];
+                    this.start();
+                }
+            }
+            
+            start() {
+                if (this.videos.length === 0) return;
+                this.isPlaying = true;
+                this.playCurrentVideo();
+                
+                // Auto-advance every 30 seconds
+                setInterval(() => {
+                    if (this.isPlaying) {
+                        this.nextVideo();
+                    }
+                }, 30000);
+            }
+            
+            playCurrentVideo() {
+                const video = this.videos[this.currentIndex];
+                console.log(`🎬 Playing: ${video.title}`);
+                
+                // Update display
+                document.getElementById('video-title').textContent = video.title;
+                document.getElementById('video-meta').textContent = `Show: ${video.show} | Duration: ${Math.round(video.duration/1000)}s`;
+                
+                // Create YouTube player
+                const iframe = document.getElementById('youtube-player');
+                iframe.src = `https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1&mute=0&controls=1&modestbranding=1&rel=0`;
+            }
+            
+            nextVideo() {
+                this.currentIndex = (this.currentIndex + 1) % this.videos.length;
+                this.playCurrentVideo();
+            }
+        }
+        
+        // Start the system
+        new WorkingNostalgia();
+    </script>
+</body>
+</html>

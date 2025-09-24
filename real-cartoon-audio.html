@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real Cartoon Audio - NO SYNTHETIC SOUNDS!</title>
+    <style>
+        body {
+            font-family: monospace;
+            background: #1a1a1a;
+            color: #00ff00;
+            padding: 20px;
+            margin: 0;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .gif-container {
+            width: 100%;
+            height: 300px;
+            border: 2px solid #00ff00;
+            border-radius: 8px;
+            margin: 20px 0;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #222;
+        }
+        .gif-container img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        .audio-container {
+            width: 100%;
+            height: 60px;
+            background: #333;
+            border-radius: 8px;
+            margin: 10px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .video-info {
+            background: #333;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .status {
+            background: #222;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .waveform {
+            width: 100%;
+            height: 40px;
+            background: #111;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .waveform-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #00ff00, #ffff00, #ff00ff);
+            width: 0%;
+            transition: width 0.1s ease;
+        }
+        .show-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin: 20px 0;
+        }
+        .show-item {
+            background: #333;
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            border: 1px solid #555;
+        }
+        .show-item:hover {
+            background: #444;
+        }
+        .show-item.active {
+            background: #00ff00;
+            color: #000;
+        }
+        .quote {
+            font-style: italic;
+            color: #ffff00;
+            margin-top: 10px;
+        }
+        .audio-info {
+            background: #444;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎬 Real Cartoon Audio - NO SYNTHETIC SOUNDS!</h1>
+        
+        <div class="status" id="status">
+            Loading REAL cartoon audio files...
+        </div>
+        
+        <div class="show-list" id="show-list">
+            <!-- Shows will be loaded here -->
+        </div>
+        
+        <div class="video-info">
+            <h2 id="cartoon-title">Select a show to start</h2>
+            <p id="cartoon-meta">Choose from the REAL Cartoon Network shows above</p>
+            <div id="cartoon-quote" class="quote"></div>
+        </div>
+        
+        <div class="gif-container">
+            <img id="cartoon-gif" src="" alt="Cartoon GIF" style="display: none;">
+            <div id="loading-gif">Select a show to see GIFs</div>
+        </div>
+        
+        <div class="audio-container">
+            <audio id="cartoon-audio" controls style="width: 100%;">
+                Your browser does not support the audio element.
+            </audio>
+        </div>
+        
+        <div class="audio-info" id="audio-info">
+            Audio file: None loaded
+        </div>
+        
+        <div class="waveform">
+            <div class="waveform-bar" id="waveform-bar"></div>
+        </div>
+    </div>
+
+    <script>
+        // REAL Cartoon Network with actual audio files
+        class RealCartoonAudio {
+            constructor() {
+                this.cartoons = {};
+                this.currentShow = null;
+                this.currentIndex = 0;
+                this.isPlaying = false;
+                this.audioContext = null;
+                this.analyser = null;
+                this.dataArray = null;
+                this.animationId = null;
+                this.loadCartoons();
+            }
+            
+            async loadCartoons() {
+                try {
+                    const response = await fetch('./src/data/real_cartoon_audio.json');
+                    const data = await response.json();
+                    this.cartoons = data.cartoons || {};
+                    document.getElementById('status').textContent = `✅ Loaded ${Object.keys(this.cartoons).length} shows with REAL audio files`;
+                    this.createShowList();
+                } catch (error) {
+                    document.getElementById('status').textContent = `❌ Failed to load audio files: ${error.message}`;
+                    console.log('Falling back to hardcoded data...');
+                    this.loadFallbackData();
+                }
+            }
+            
+            loadFallbackData() {
+                // Fallback data if audio files aren't available
+                this.cartoons = {
+                    "Dexter's Laboratory": [{
+                        id: "KJQlBJwZRj0",
+                        title: "Dexter's Laboratory - Omelette du fromage",
+                        audioFile: null,
+                        duration: 30000,
+                        show: "Dexter's Laboratory",
+                        character: "Dexter",
+                        quote: "Omelette du fromage!",
+                        color: "#ff6b6b"
+                    }]
+                };
+                this.createShowList();
+            }
+            
+            createShowList() {
+                const showList = document.getElementById('show-list');
+                showList.innerHTML = '';
+                
+                // Get unique shows
+                const shows = Object.keys(this.cartoons);
+                
+                shows.forEach(showName => {
+                    const showItem = document.createElement('div');
+                    showItem.className = 'show-item';
+                    showItem.textContent = showName;
+                    showItem.onclick = () => this.selectShow(showName);
+                    showList.appendChild(showItem);
+                });
+            }
+            
+            selectShow(showName) {
+                this.currentShow = showName;
+                this.currentIndex = 0;
+                
+                // Update UI
+                document.querySelectorAll('.show-item').forEach(item => {
+                    item.classList.remove('active');
+                });
+                event.target.classList.add('active');
+                
+                // Get cartoons for this show
+                const showCartoons = this.cartoons[showName];
+                this.isPlaying = true;
+                this.playCurrentCartoon(showCartoons);
+            }
+            
+            playCurrentCartoon(showCartoons) {
+                if (showCartoons.length === 0) return;
+                
+                const cartoon = showCartoons[this.currentIndex];
+                console.log(`🎬 Playing: ${cartoon.title}`);
+                
+                // Update display
+                document.getElementById('cartoon-title').textContent = cartoon.title;
+                document.getElementById('cartoon-meta').textContent = `Show: ${cartoon.show} | Character: ${cartoon.character || 'Unknown'} | Duration: ${Math.round(cartoon.duration/1000)}s`;
+                document.getElementById('cartoon-quote').textContent = `"${cartoon.quote || 'No quote available'}"`;
+                
+                // Load GIF
+                this.loadGIF(cartoon);
+                
+                // Load and play REAL audio
+                this.loadRealAudio(cartoon);
+                
+                // Auto-advance to next cartoon in this show
+                setTimeout(() => {
+                    if (this.isPlaying) {
+                        this.currentIndex = (this.currentIndex + 1) % showCartoons.length;
+                        this.playCurrentCartoon(showCartoons);
+                    }
+                }, cartoon.duration);
+            }
+            
+            loadGIF(cartoon) {
+                const gifElement = document.getElementById('cartoon-gif');
+                const loadingElement = document.getElementById('loading-gif');
+                
+                // Create animated visual based on show
+                this.generateShowVisual(cartoon);
+            }
+            
+            generateShowVisual(cartoon) {
+                const gifElement = document.getElementById('cartoon-gif');
+                const loadingElement = document.getElementById('loading-gif');
+                
+                // Create animated SVG based on show
+                const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                svg.setAttribute('width', '100%');
+                svg.setAttribute('height', '100%');
+                
+                svg.style.background = `linear-gradient(45deg, ${cartoon.color || '#ff6b6b'}, #333, ${cartoon.color || '#ff6b6b'})`;
+                
+                // Add animated elements based on show
+                this.addShowElements(svg, cartoon.show, cartoon.character);
+                
+                gifElement.innerHTML = '';
+                gifElement.appendChild(svg);
+                gifElement.style.display = 'block';
+                loadingElement.style.display = 'none';
+            }
+            
+            addShowElements(svg, showName, character) {
+                // Add different animated elements based on show
+                const elements = {
+                    "Dexter's Laboratory": () => this.addLabElements(svg, character),
+                    "The Powerpuff Girls": () => this.addPowerpuffElements(svg, character),
+                    "Johnny Bravo": () => this.addJohnnyElements(svg, character),
+                    "Courage the Cowardly Dog": () => this.addCourageElements(svg, character),
+                    "Ed, Edd n Eddy": () => this.addEdElements(svg, character),
+                    "Samurai Jack": () => this.addSamuraiElements(svg, character),
+                    "Teen Titans": () => this.addTitanElements(svg, character),
+                    "Adventure Time": () => this.addAdventureElements(svg, character),
+                    "Regular Show": () => this.addRegularElements(svg, character),
+                    "Foster's Home for Imaginary Friends": () => this.addFosterElements(svg, character)
+                };
+                
+                if (elements[showName]) {
+                    elements[showName]();
+                }
+            }
+            
+            addLabElements(svg, character) {
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('x', '50%');
+                text.setAttribute('y', '50%');
+                text.setAttribute('text-anchor', 'middle');
+                text.setAttribute('font-size', '20');
+                text.setAttribute('fill', '#ff6b6b');
+                text.textContent = character || 'Dexter';
+                
+                const animate = document.createElementNS('http://www.w3.org/2000/svg', 'animateTransform');
+                animate.setAttribute('attributeName', 'transform');
+                animate.setAttribute('type', 'rotate');
+                animate.setAttribute('from', '0 50 50');
+                animate.setAttribute('to', '360 50 50');
+                animate.setAttribute('dur', '3s');
+                animate.setAttribute('repeatCount', 'indefinite');
+                text.appendChild(animate);
+                
+                svg.appendChild(text);
+            }
+            
+            addPowerpuffElements(svg, character) {
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('x', '50%');
+                text.setAttribute('y', '50%');
+                text.setAttribute('text-anchor', 'middle');
+                text.setAttribute('font-size', '18');
+                text.setAttribute('fill', '#4ecdc4');
+                text.textContent = character || 'Powerpuff Girls';
+                
+                const animate = document.createElementNS('http://www.w3.org/2000/svg', 'animateTransform');
+                animate.setAttribute('attributeName', 'transform');
+                animate.setAttribute('type', 'scale');
+                animate.setAttribute('values', '1;1.2;1');
+                animate.setAttribute('dur', '1s');
+                animate.setAttribute('repeatCount', 'indefinite');
+                text.appendChild(animate);
+                
+                svg.appendChild(text);
+            }
+            
+            addJohnnyElements(svg, character) {
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('x', '50%');
+                text.setAttribute('y', '50%');
+                text.setAttribute('text-anchor', 'middle');
+                text.setAttribute('font-size', '20');
+                text.setAttribute('fill', '#45b7d1');
+                text.textContent = character || 'Johnny Bravo';
+                
+                const animate = document.createElementNS('http://www.w3.org/2000/svg', 'animateTransform');
+                animate.setAttribute('attributeName', 'transform');
+                animate.setAttribute('type', 'scale');
+                animate.setAttribute('values', '1;1.1;1');
+                animate.setAttribute('dur', '0.5s');
+                animate.setAttribute('repeatCount', 'indefinite');
+                text.appendChild(animate);
+                
+                svg.appendChild(text);
+            }
+            
+            addCourageElements(svg, character) {
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('x', '50%');
+                text.setAttribute('y', '50%');
+                text.setAttribute('text-anchor', 'middle');
+                text.setAttribute('font-size', '18');
+                text.setAttribute('fill', '#96ceb4');
+                text.textContent = character || 'Courage';
+                
+                const animate = document.createElementNS('http://www.w3.org/2000/svg', 'animateTransform');
+                animate.setAttribute('attributeName', 'transform');
+                animate.setAttribute('type', 'translate');
+                animate.setAttribute('values', '0,0;0,-10;0,0');
+                animate.setAttribute('dur', '1s');
+                animate.setAttribute('repeatCount', 'indefinite');
+                text.appendChild(animate);
+                
+                svg.appendChild(text);
+            }
+            
+            addEdElements(svg, character) {
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('x', '50%');
+                text.setAttribute('y', '50%');
+                text.setAttribute('text-anchor', 'middle');
+                text.setAttribute('font-size', '16');
+                text.setAttribute('fill', '#feca57');
+                text.textContent = character || 'Ed, Edd n Eddy';
+                
+                const animate = document.createElementNS('http://www.w3.org/2000/svg', 'animateTransform');
+                animate.setAttribute('attributeName', 'transform');
+                animate.setAttribute('type', 'rotate');
+                animate.setAttribute('from', '0 50 50');
+                animate.setAttribute('to', '360 50 50');
+                animate.setAttribute('dur', '3s');
+                animate.setAttribute('repeatCount', 'indefinite');
+                text.appendChild(animate);
+                
+                svg.appendChild(text);
+            }
+            
+            addSamuraiElements(svg, character) {
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('x', '50%');
+                text.setAttribute('y', '50%');
+                text.setAttribute('text-anchor', 'middle');
+                text.setAttribute('font-size', '18');
+                text.setAttribute('fill', '#ff9ff3');
+                text.textContent = character || 'Samurai Jack';
+                
+                const animate = document.createElementNS('http://www.w3.org/2000/svg', 'animateTransform');
+                animate.setAttribute('attributeName', 'transform');
+                animate.setAttribute('type', 'rotate');
+                animate.setAttribute('from', '0 50 50');
+                animate.setAttribute('to', '360 50 50');
+                animate.setAttribute('dur', '4s');
+                animate.setAttribute('repeatCount', 'indefinite');
+                text.appendChild(animate);
+                
+                svg.appendChild(text);
+            }
+            
+            addTitanElements(svg, character) {
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('x', '50%');
+                text.setAttribute('y', '50%');
+                text.setAttribute('text-anchor', 'middle');
+                text.setAttribute('font-size', '16');
+                text.setAttribute('fill', '#54a0ff');
+                text.textContent = character || 'Teen Titans';
+                
+                const animate = document.createElementNS('http://www.w3.org/2000/svg', 'animateTransform');
+                animate.setAttribute('attributeName', 'transform');
+                animate.setAttribute('type', 'scale');
+                animate.setAttribute('values', '1;1.3;1');
+                animate.setAttribute('dur', '1.5s');
+                animate.setAttribute('repeatCount', 'indefinite');
+                text.appendChild(animate);
+                
+                svg.appendChild(text);
+            }
+            
+            addAdventureElements(svg, character) {
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('x', '50%');
+                text.setAttribute('y', '50%');
+                text.setAttribute('text-anchor', 'middle');
+                text.setAttribute('font-size', '16');
+                text.setAttribute('fill', '#5f27cd');
+                text.textContent = character || 'Adventure Time';
+                
+                const animate = document.createElementNS('http://www.w3.org/2000/svg', 'animateTransform');
+                animate.setAttribute('attributeName', 'transform');
+                animate.setAttribute('type', 'rotate');
+                animate.setAttribute('from', '-5 50 50');
+                animate.setAttribute('to', '5 50 50');
+                animate.setAttribute('dur', '0.5s');
+                animate.setAttribute('repeatCount', 'indefinite');
+                text.appendChild(animate);
+                
+                svg.appendChild(text);
+            }
+            
+            addRegularElements(svg, character) {
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('x', '50%');
+                text.setAttribute('y', '50%');
+                text.setAttribute('text-anchor', 'middle');
+                text.setAttribute('font-size', '16');
+                text.setAttribute('fill', '#00d2d3');
+                text.textContent = character || 'Regular Show';
+                
+                const animate = document.createElementNS('http://www.w3.org/2000/svg', 'animateTransform');
+                animate.setAttribute('attributeName', 'transform');
+                animate.setAttribute('type', 'scale');
+                animate.setAttribute('values', '1;1.2;1');
+                animate.setAttribute('dur', '2s');
+                animate.setAttribute('repeatCount', 'indefinite');
+                text.appendChild(animate);
+                
+                svg.appendChild(text);
+            }
+            
+            addFosterElements(svg, character) {
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('x', '50%');
+                text.setAttribute('y', '50%');
+                text.setAttribute('text-anchor', 'middle');
+                text.setAttribute('font-size', '16');
+                text.setAttribute('fill', '#ff6348');
+                text.textContent = character || 'Foster\'s';
+                
+                const animate = document.createElementNS('http://www.w3.org/2000/svg', 'animateTransform');
+                animate.setAttribute('attributeName', 'transform');
+                animate.setAttribute('type', 'scale');
+                animate.setAttribute('values', '1;1.1;1');
+                animate.setAttribute('dur', '1s');
+                animate.setAttribute('repeatCount', 'indefinite');
+                text.appendChild(animate);
+                
+                svg.appendChild(text);
+            }
+            
+            loadRealAudio(cartoon) {
+                const audioElement = document.getElementById('cartoon-audio');
+                const audioInfo = document.getElementById('audio-info');
+                
+                if (cartoon.audioFile) {
+                    // Load real audio file
+                    audioElement.src = cartoon.audioFile;
+                    audioInfo.textContent = `Audio file: ${cartoon.audioFile}`;
+                    
+                    // Set up audio context for waveform
+                    this.setupAudioContext(audioElement);
+                    
+                    // Play the audio
+                    audioElement.play().catch(e => {
+                        console.log('Audio play failed:', e);
+                        audioInfo.textContent = `Audio file: ${cartoon.audioFile} (playback failed)`;
+                    });
+                } else {
+                    // No audio file available
+                    audioInfo.textContent = 'Audio file: No real audio available (using fallback)';
+                    this.generateFallbackAudio(cartoon);
+                }
+            }
+            
+            setupAudioContext(audioElement) {
+                if (!this.audioContext) {
+                    this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    this.analyser = this.audioContext.createAnalyser();
+                    this.analyser.fftSize = 256;
+                    this.dataArray = new Uint8Array(this.analyser.frequencyBinCount);
+                }
+                
+                // Connect audio element to analyser
+                const source = this.audioContext.createMediaElementSource(audioElement);
+                source.connect(this.analyser);
+                this.analyser.connect(this.audioContext.destination);
+                
+                // Start waveform animation
+                this.startWaveformAnimation();
+            }
+            
+            generateFallbackAudio(cartoon) {
+                // Only generate fallback if no real audio is available
+                console.log('No real audio available, generating fallback...');
+                // Don't generate synthetic audio - just show visual
+            }
+            
+            startWaveformAnimation() {
+                const draw = () => {
+                    if (!this.isPlaying) return;
+                    
+                    this.analyser.getByteFrequencyData(this.dataArray);
+                    
+                    // Update waveform bar
+                    const average = this.dataArray.reduce((a, b) => a + b) / this.dataArray.length;
+                    const percentage = (average / 255) * 100;
+                    document.getElementById('waveform-bar').style.width = percentage + '%';
+                    
+                    this.animationId = requestAnimationFrame(draw);
+                };
+                
+                draw();
+            }
+            
+            stopWaveformAnimation() {
+                if (this.animationId) {
+                    cancelAnimationFrame(this.animationId);
+                    this.animationId = null;
+                }
+            }
+        }
+        
+        // Start the system
+        new RealCartoonAudio();
+    </script>
+</body>
+</html>

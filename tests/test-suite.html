@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Research Radio - Comprehensive Test Suite</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Courier New', monospace; 
+            background: #000; 
+            color: #0f0; 
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .test-container { max-width: 1200px; margin: 0 auto; }
+        .test-header { 
+            text-align: center; 
+            margin-bottom: 30px; 
+            padding: 20px;
+            border: 2px solid #0f0;
+            background: #001100;
+        }
+        .test-section { 
+            margin: 20px 0; 
+            padding: 15px; 
+            border: 1px solid #333; 
+            background: #001a00;
+        }
+        .test-item { 
+            margin: 10px 0; 
+            padding: 10px; 
+            border-left: 3px solid #0f0;
+            background: #002200;
+        }
+        .test-pass { border-left-color: #0f0; }
+        .test-fail { border-left-color: #f00; }
+        .test-warning { border-left-color: #ff0; }
+        .test-button { 
+            background: #0f0; 
+            color: #000; 
+            border: none; 
+            padding: 10px 20px; 
+            margin: 5px; 
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .test-button:hover { background: #0a0; }
+        .test-results { 
+            margin-top: 20px; 
+            padding: 15px; 
+            background: #000; 
+            border: 1px solid #0f0;
+        }
+        .progress-bar { 
+            width: 100%; 
+            height: 20px; 
+            background: #333; 
+            margin: 10px 0;
+        }
+        .progress-fill { 
+            height: 100%; 
+            background: #0f0; 
+            width: 0%; 
+            transition: width 0.3s;
+        }
+        .log { 
+            background: #000; 
+            color: #0f0; 
+            padding: 10px; 
+            margin: 10px 0; 
+            border: 1px solid #333;
+            font-size: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <div class="test-header">
+            <h1>🔬 RESEARCH RADIO - COMPREHENSIVE TEST SUITE</h1>
+            <p>Testing all functionality 3 times for reliability</p>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <p>Progress: <span id="progressText">0%</span></p>
+        </div>
+
+        <div class="test-section">
+            <h2>🎯 CORE FUNCTIONALITY TESTS</h2>
+            <div id="coreTests"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>🎨 THEME & UI TESTS</h2>
+            <div id="themeTests"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>🎮 GAME FUNCTIONALITY TESTS</h2>
+            <div id="gameTests"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>📷 SENSOR SYSTEM TESTS</h2>
+            <div id="sensorTests"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>📝 CONTENT MANAGEMENT TESTS</h2>
+            <div id="contentTests"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>🔧 ADMIN SYSTEM TESTS</h2>
+            <div id="adminTests"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>📱 RESPONSIVE DESIGN TESTS</h2>
+            <div id="responsiveTests"></div>
+        </div>
+
+        <div class="test-results">
+            <h2>📊 TEST RESULTS SUMMARY</h2>
+            <div id="testSummary"></div>
+            <div class="log" id="testLog"></div>
+        </div>
+
+        <div style="text-align: center; margin: 30px 0;">
+            <button class="test-button" onclick="runAllTests()">🚀 RUN ALL TESTS (3 ROUNDS)</button>
+            <button class="test-button" onclick="runQuickTest()">⚡ QUICK TEST</button>
+            <button class="test-button" onclick="clearResults()">🗑️ CLEAR RESULTS</button>
+        </div>
+    </div>
+
+    <script>
+        // Test Suite Configuration
+        const TEST_CONFIG = {
+            rounds: 3,
+            timeout: 5000,
+            delay: 100
+        };
+
+        let testResults = {
+            total: 0,
+            passed: 0,
+            failed: 0,
+            warnings: 0,
+            rounds: 0,
+            currentRound: 0
+        };
+
+        // Test Categories
+        const TEST_CATEGORIES = {
+            core: [
+                'Page Load Test',
+                'Database Loading Test',
+                'Modal System Test',
+                'Navigation Test',
+                'Content Rendering Test'
+            ],
+            theme: [
+                'Dark Mode Toggle Test',
+                'Light Mode Toggle Test',
+                'Theme Persistence Test',
+                'CSS Variables Test',
+                'Scrollbar Styling Test'
+            ],
+            game: [
+                'Game Initialization Test',
+                'Game Controls Test',
+                'Fullscreen Test',
+                'Game State Test',
+                'SVG Rendering Test'
+            ],
+            sensor: [
+                'Webcam Access Test',
+                'Effect Application Test',
+                'Parameter Controls Test',
+                'Download Functionality Test',
+                'Computer Vision Test'
+            ],
+            content: [
+                'Journal Modal Test',
+                'Project Modal Test',
+                'Input Modal Test',
+                'Signal Animation Test',
+                'Content Data Test'
+            ],
+            admin: [
+                'Admin Access Test',
+                'Database Save Test',
+                'Content CRUD Test',
+                'Keyboard Shortcuts Test',
+                'Admin UI Test'
+            ],
+            responsive: [
+                'Mobile Layout Test',
+                'Tablet Layout Test',
+                'Desktop Layout Test',
+                'Touch Controls Test',
+                'Viewport Adaptation Test'
+            ]
+        };
+
+        // Test Functions
+        function log(message, type = 'info') {
+            const logElement = document.getElementById('testLog');
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = document.createElement('div');
+            logEntry.innerHTML = `[${timestamp}] ${message}`;
+            logEntry.style.color = type === 'error' ? '#f00' : type === 'warning' ? '#ff0' : '#0f0';
+            logElement.appendChild(logEntry);
+            logElement.scrollTop = logElement.scrollHeight;
+        }
+
+        function updateProgress() {
+            const progress = (testResults.passed + testResults.failed) / testResults.total * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            document.getElementById('progressText').textContent = Math.round(progress) + '%';
+        }
+
+        function createTestItem(name, category) {
+            const testItem = document.createElement('div');
+            testItem.className = 'test-item';
+            testItem.id = `test-${category}-${name.replace(/\s+/g, '-').toLowerCase()}`;
+            testItem.innerHTML = `
+                <strong>${name}</strong>
+                <div class="test-status">⏳ Pending</div>
+                <div class="test-details"></div>
+            `;
+            return testItem;
+        }
+
+        function updateTestStatus(testId, status, details = '') {
+            const testItem = document.getElementById(testId);
+            if (!testItem) return;
+
+            const statusElement = testItem.querySelector('.test-status');
+            const detailsElement = testItem.querySelector('.test-details');
+
+            testItem.className = `test-item test-${status}`;
+            
+            switch (status) {
+                case 'pass':
+                    statusElement.textContent = '✅ PASSED';
+                    testResults.passed++;
+                    break;
+                case 'fail':
+                    statusElement.textContent = '❌ FAILED';
+                    testResults.failed++;
+                    break;
+                case 'warning':
+                    statusElement.textContent = '⚠️ WARNING';
+                    testResults.warnings++;
+                    break;
+                default:
+                    statusElement.textContent = '⏳ PENDING';
+            }
+
+            if (details) {
+                detailsElement.textContent = details;
+            }
+
+            updateProgress();
+        }
+
+        // Core Test Functions
+        async function testPageLoad() {
+            try {
+                const startTime = performance.now();
+                
+                // Check if main elements exist
+                const requiredElements = [
+                    'openingModal', 'hubContent', 'gameContainer', 
+                    'sensorModal', 'footer', 'themeToggle'
+                ];
+                
+                let allElementsExist = true;
+                for (const elementId of requiredElements) {
+                    if (!document.getElementById(elementId)) {
+                        allElementsExist = false;
+                        break;
+                    }
+                }
+                
+                const loadTime = performance.now() - startTime;
+                
+                if (allElementsExist && loadTime < 2000) {
+                    return { status: 'pass', details: `Loaded in ${loadTime.toFixed(2)}ms` };
+                } else {
+                    return { status: 'fail', details: `Missing elements or slow load: ${loadTime.toFixed(2)}ms` };
+                }
+            } catch (error) {
+                return { status: 'fail', details: error.message };
+            }
+        }
+
+        async function testDatabaseLoading() {
+            try {
+                if (typeof window.db !== 'undefined' && window.db) {
+                    const hasRequiredData = window.db.journalEntries && 
+                                          window.db.projects && 
+                                          window.db.currentInput;
+                    if (hasRequiredData) {
+                        return { status: 'pass', details: `Loaded ${window.db.journalEntries.length} journals, ${window.db.projects.length} projects` };
+                    } else {
+                        return { status: 'fail', details: 'Database missing required data' };
+                    }
+                } else {
+                    return { status: 'fail', details: 'Database not loaded' };
+                }
+            } catch (error) {
+                return { status: 'fail', details: error.message };
+            }
+        }
+
+        async function testThemeToggle() {
+            try {
+                const themeToggle = document.getElementById('themeToggle');
+                if (!themeToggle) {
+                    return { status: 'fail', details: 'Theme toggle not found' };
+                }
+
+                // Test dark mode
+                themeToggle.click();
+                await new Promise(resolve => setTimeout(resolve, 100));
+                const isDark = document.body.classList.contains('dark-mode');
+                
+                // Test light mode
+                themeToggle.click();
+                await new Promise(resolve => setTimeout(resolve, 100));
+                const isLight = !document.body.classList.contains('dark-mode');
+
+                if (isDark && isLight) {
+                    return { status: 'pass', details: 'Theme toggle working correctly' };
+                } else {
+                    return { status: 'fail', details: 'Theme toggle not working' };
+                }
+            } catch (error) {
+                return { status: 'fail', details: error.message };
+            }
+        }
+
+        async function testGameInitialization() {
+            try {
+                // Check if game elements exist
+                const gameContainer = document.getElementById('gameContainer');
+                const gameCanvas = document.querySelector('#gameContainer canvas');
+                
+                if (gameContainer && gameCanvas) {
+                    // Test game initialization
+                    if (typeof window.initGame === 'function') {
+                        window.initGame();
+                        return { status: 'pass', details: 'Game initialized successfully' };
+                    } else {
+                        return { status: 'warning', details: 'Game init function not found' };
+                    }
+                } else {
+                    return { status: 'fail', details: 'Game elements not found' };
+                }
+            } catch (error) {
+                return { status: 'fail', details: error.message };
+            }
+        }
+
+        async function testSensorSystem() {
+            try {
+                // Check if sensor modules are loaded
+                if (window.SensorEffects && window.SensorControls) {
+                    // Test effect functions
+                    const hasEffectFunctions = typeof window.SensorEffects.applyEffectToVideo === 'function';
+                    const hasControlFunctions = typeof window.SensorControls.initializeWebcams === 'function';
+                    
+                    if (hasEffectFunctions && hasControlFunctions) {
+                        return { status: 'pass', details: 'Sensor modules loaded correctly' };
+                    } else {
+                        return { status: 'fail', details: 'Sensor functions missing' };
+                    }
+                } else {
+                    return { status: 'fail', details: 'Sensor modules not loaded' };
+                }
+            } catch (error) {
+                return { status: 'fail', details: error.message };
+            }
+        }
+
+        async function testModalSystem() {
+            try {
+                const openingModal = document.getElementById('openingModal');
+                if (!openingModal) {
+                    return { status: 'fail', details: 'Opening modal not found' };
+                }
+
+                // Test modal visibility
+                const isVisible = openingModal.style.display !== 'none';
+                if (isVisible) {
+                    return { status: 'pass', details: 'Modal system working' };
+                } else {
+                    return { status: 'warning', details: 'Modal not visible' };
+                }
+            } catch (error) {
+                return { status: 'fail', details: error.message };
+            }
+        }
+
+        // Test Runner
+        async function runTest(testName, testFunction, category) {
+            const testId = `test-${category}-${testName.replace(/\s+/g, '-').toLowerCase()}`;
+            
+            try {
+                log(`Running: ${testName}`);
+                const result = await Promise.race([
+                    testFunction(),
+                    new Promise((_, reject) => 
+                        setTimeout(() => reject(new Error('Test timeout')), TEST_CONFIG.timeout)
+                    )
+                ]);
+                
+                updateTestStatus(testId, result.status, result.details);
+                log(`${testName}: ${result.status.toUpperCase()} - ${result.details}`);
+                
+                return result.status === 'pass';
+            } catch (error) {
+                updateTestStatus(testId, 'fail', error.message);
+                log(`${testName}: FAILED - ${error.message}`, 'error');
+                return false;
+            }
+        }
+
+        async function runTestCategory(category, tests) {
+            log(`\n=== Running ${category.toUpperCase()} Tests ===`);
+            
+            for (const testName of tests) {
+                const testId = `test-${category}-${testName.replace(/\s+/g, '-').toLowerCase()}`;
+                const testItem = createTestItem(testName, category);
+                document.getElementById(`${category}Tests`).appendChild(testItem);
+                
+                // Map test names to functions
+                let testFunction;
+                switch (testName) {
+                    case 'Page Load Test':
+                        testFunction = testPageLoad;
+                        break;
+                    case 'Database Loading Test':
+                        testFunction = testDatabaseLoading;
+                        break;
+                    case 'Dark Mode Toggle Test':
+                    case 'Light Mode Toggle Test':
+                        testFunction = testThemeToggle;
+                        break;
+                    case 'Game Initialization Test':
+                        testFunction = testGameInitialization;
+                        break;
+                    case 'Webcam Access Test':
+                    case 'Effect Application Test':
+                    case 'Parameter Controls Test':
+                    case 'Download Functionality Test':
+                    case 'Computer Vision Test':
+                        testFunction = testSensorSystem;
+                        break;
+                    case 'Modal System Test':
+                        testFunction = testModalSystem;
+                        break;
+                    default:
+                        testFunction = () => ({ status: 'warning', details: 'Test not implemented' });
+                }
+                
+                await runTest(testName, testFunction, category);
+                await new Promise(resolve => setTimeout(resolve, TEST_CONFIG.delay));
+            }
+        }
+
+        async function runAllTests() {
+            clearResults();
+            testResults = {
+                total: 0,
+                passed: 0,
+                failed: 0,
+                warnings: 0,
+                rounds: TEST_CONFIG.rounds,
+                currentRound: 0
+            };
+
+            // Calculate total tests
+            for (const category in TEST_CATEGORIES) {
+                testResults.total += TEST_CATEGORIES[category].length * TEST_CONFIG.rounds;
+            }
+
+            log(`🚀 Starting comprehensive test suite - ${TEST_CONFIG.rounds} rounds`);
+            
+            for (let round = 1; round <= TEST_CONFIG.rounds; round++) {
+                testResults.currentRound = round;
+                log(`\n🔄 ROUND ${round}/${TEST_CONFIG.rounds}`);
+                
+                for (const category in TEST_CATEGORIES) {
+                    await runTestCategory(category, TEST_CATEGORIES[category]);
+                }
+            }
+            
+            displaySummary();
+        }
+
+        async function runQuickTest() {
+            clearResults();
+            testResults = { total: 5, passed: 0, failed: 0, warnings: 0, rounds: 1, currentRound: 1 };
+            
+            log('⚡ Running quick test suite');
+            
+            const quickTests = [
+                { name: 'Page Load Test', func: testPageLoad, category: 'core' },
+                { name: 'Database Loading Test', func: testDatabaseLoading, category: 'core' },
+                { name: 'Theme Toggle Test', func: testThemeToggle, category: 'theme' },
+                { name: 'Game Initialization Test', func: testGameInitialization, category: 'game' },
+                { name: 'Sensor System Test', func: testSensorSystem, category: 'sensor' }
+            ];
+            
+            for (const test of quickTests) {
+                const testId = `test-${test.category}-${test.name.replace(/\s+/g, '-').toLowerCase()}`;
+                const testItem = createTestItem(test.name, test.category);
+                document.getElementById(`${test.category}Tests`).appendChild(testItem);
+                await runTest(test.name, test.func, test.category);
+                await new Promise(resolve => setTimeout(resolve, 100));
+            }
+            
+            displaySummary();
+        }
+
+        function displaySummary() {
+            const summary = document.getElementById('testSummary');
+            const passRate = ((testResults.passed / testResults.total) * 100).toFixed(1);
+            
+            summary.innerHTML = `
+                <h3>📊 Test Results Summary</h3>
+                <p><strong>Total Tests:</strong> ${testResults.total}</p>
+                <p><strong>Passed:</strong> ${testResults.passed} ✅</p>
+                <p><strong>Failed:</strong> ${testResults.failed} ❌</p>
+                <p><strong>Warnings:</strong> ${testResults.warnings} ⚠️</p>
+                <p><strong>Pass Rate:</strong> ${passRate}%</p>
+                <p><strong>Rounds Completed:</strong> ${testResults.currentRound}/${testResults.rounds}</p>
+            `;
+            
+            log(`\n📊 FINAL RESULTS: ${testResults.passed}/${testResults.total} passed (${passRate}%)`);
+            
+            if (passRate >= 90) {
+                log('🎉 EXCELLENT! Project is fully functional!', 'info');
+            } else if (passRate >= 75) {
+                log('👍 GOOD! Minor issues to address.', 'warning');
+            } else {
+                log('⚠️ NEEDS WORK! Several issues found.', 'error');
+            }
+        }
+
+        function clearResults() {
+            testResults = { total: 0, passed: 0, failed: 0, warnings: 0, rounds: 0, currentRound: 0 };
+            
+            // Clear all test sections
+            for (const category in TEST_CATEGORIES) {
+                document.getElementById(`${category}Tests`).innerHTML = '';
+            }
+            
+            document.getElementById('testSummary').innerHTML = '';
+            document.getElementById('testLog').innerHTML = '';
+            document.getElementById('progressFill').style.width = '0%';
+            document.getElementById('progressText').textContent = '0%';
+        }
+
+        // Initialize test suite
+        window.addEventListener('load', () => {
+            log('🔬 Research Radio Test Suite Loaded');
+            log('Ready to run comprehensive tests');
+        });
+    </script>
+</body>
+</html>

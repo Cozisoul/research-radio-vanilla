@@ -1,0 +1,28 @@
+{
+  "videos": [
+    {
+      "id": "dQw4w9WgXcQ",
+      "title": "Rick Astley - Never Gonna Give You Up",
+      "show": "Music Video",
+      "character": "Rick Astley",
+      "duration": 212,
+      "sentiment": "nostalgic"
+    },
+    {
+      "id": "jNQXAC9IVRw",
+      "title": "Me at the zoo",
+      "show": "YouTube",
+      "character": "Jawed Karim",
+      "duration": 19,
+      "sentiment": "historic"
+    },
+    {
+      "id": "9bZkp7q19f0",
+      "title": "PSY - GANGNAM STYLE",
+      "show": "Music Video",
+      "character": "PSY",
+      "duration": 252,
+      "sentiment": "energetic"
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "clips": [
+    {
+      "text": "Classic Tom and Jerry",
+      "character": "Tom & Jerry",
+      "show": "Tom and Jerry",
+      "youtubeId": "m3dZl3yfGpc",
+      "startTime": 0,
+      "duration": 10,
+      "sentiment": "playful"
+    },
+    {
+      "text": "Bugs Bunny Classic",
+      "character": "Bugs Bunny",
+      "show": "Looney Tunes",
+      "youtubeId": "hFZFjoX2cGg",
+      "startTime": 0,
+      "duration": 10,
+      "sentiment": "clever"
+    },
+    {
+      "text": "Mickey Mouse Vintage",
+      "character": "Mickey Mouse",
+      "show": "Disney",
+      "youtubeId": "5-sfG8BV8wU",
+      "startTime": 0,
+      "duration": 10,
+      "sentiment": "cheerful"
+    },
+    {
+      "text": "Popeye the Sailor",
+      "character": "Popeye",
+      "show": "Popeye",
+      "youtubeId": "f_SwD7RveNE",
+      "startTime": 0,
+      "duration": 10,
+      "sentiment": "strong"
+    },
+    {
+      "text": "Daffy Duck Classic",
+      "character": "Daffy Duck",
+      "show": "Looney Tunes",
+      "youtubeId": "17CLlZuiBkQ",
+      "startTime": 0,
+      "duration": 10,
+      "sentiment": "zany"
+    },
+    {
+      "text": "Betty Boop Vintage",
+      "character": "Betty Boop",
+      "show": "Betty Boop",
+      "youtubeId": "WU3YX1OPSVk",
+      "startTime": 0,
+      "duration": 10,
+      "sentiment": "jazzy"
+    }
+  ]
+}

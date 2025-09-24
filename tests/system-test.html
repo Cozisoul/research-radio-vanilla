@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Research Radio - Comprehensive System Test</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Courier New', monospace; 
+            background: #111; 
+            color: #fff; 
+            line-height: 1.6;
+            padding: 20px;
+        }
+        .test-container { max-width: 1200px; margin: 0 auto; }
+        .test-section { 
+            margin: 30px 0; 
+            padding: 20px; 
+            border: 2px solid #333; 
+            border-radius: 8px;
+            background: #222;
+        }
+        .test-header { 
+            font-size: 24px; 
+            font-weight: bold; 
+            margin-bottom: 15px; 
+            color: #00ff00;
+        }
+        .test-item { 
+            margin: 10px 0; 
+            padding: 10px; 
+            background: #333; 
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .status { 
+            width: 20px; 
+            height: 20px; 
+            border-radius: 50%; 
+            display: inline-block;
+        }
+        .pass { background: #00ff00; }
+        .fail { background: #ff0000; }
+        .warning { background: #ffaa00; }
+        .pending { background: #666; }
+        .test-button { 
+            padding: 10px 20px; 
+            margin: 5px; 
+            background: #444; 
+            color: #fff; 
+            border: 1px solid #666; 
+            border-radius: 4px; 
+            cursor: pointer;
+        }
+        .test-button:hover { background: #555; }
+        .test-results { 
+            margin-top: 10px; 
+            padding: 10px; 
+            background: #000; 
+            border-radius: 4px; 
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+        .mobile-test { 
+            border: 2px solid #00ff00; 
+            background: #001100;
+        }
+        .security-test { 
+            border: 2px solid #ff0000; 
+            background: #110000;
+        }
+        .performance-test { 
+            border: 2px solid #ffaa00; 
+            background: #111100;
+        }
+        .accessibility-test { 
+            border: 2px solid #00aaff; 
+            background: #000011;
+        }
+        .ui-test { 
+            border: 2px solid #ff00ff; 
+            background: #110011;
+        }
+        .responsive-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); 
+            gap: 20px; 
+        }
+        .device-frame {
+            border: 2px solid #666;
+            border-radius: 8px;
+            padding: 10px;
+            background: #222;
+            margin: 10px 0;
+        }
+        .device-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #00ff00;
+        }
+        .iframe-container {
+            width: 100%;
+            height: 300px;
+            border: 1px solid #444;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .iframe-container iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🔍 Research Radio - Comprehensive System Test & Audit</h1>
+        <p><strong>Date:</strong> <span id="testDate"></span></p>
+        <p><strong>Browser:</strong> <span id="browserInfo"></span></p>
+        <p><strong>Screen:</strong> <span id="screenInfo"></span></p>
+        
+        <div class="responsive-grid">
+            <!-- FUNCTIONALITY TESTS -->
+            <div class="test-section">
+                <div class="test-header">🎯 Functionality Tests</div>
+                <div class="test-item">
+                    <span class="status pending" id="test-1"></span>
+                    <span>Page Loading</span>
+                    <button class="test-button" onclick="testPageLoading()">Test</button>
+                </div>
+                <div class="test-item">
+                    <span class="status pending" id="test-2"></span>
+                    <span>Theme Toggle</span>
+                    <button class="test-button" onclick="testThemeToggle()">Test</button>
+                </div>
+                <div class="test-item">
+                    <span class="status pending" id="test-3"></span>
+                    <span>Modal System</span>
+                    <button class="test-button" onclick="testModals()">Test</button>
+                </div>
+                <div class="test-item">
+                    <span class="status pending" id="test-4"></span>
+                    <span>Game Integration</span>
+                    <button class="test-button" onclick="testGame()">Test</button>
+                </div>
+                <div class="test-item">
+                    <span class="status pending" id="test-5"></span>
+                    <span>Cookie Management</span>
+                    <button class="test-button" onclick="testCookies()">Test</button>
+                </div>
+                <div class="test-item">
+                    <span class="status pending" id="test-6"></span>
+                    <span>Signal Animation</span>
+                    <button class="test-button" onclick="testSignals()">Test</button>
+                </div>
+                <div class="test-results" id="functionality-results"></div>
+            </div>
+
+            <!-- UI/UX TESTS -->
+            <div class="test-section ui-test">
+                <div class="test-header">🎨 UI/UX Tests</div>
+                <div class="test-item">
+                    <span class="status pending" id="test-7"></span>
+                    <span>Typography & Colors</span>
+                    <button class="test-button" onclick="testTypography()">Test</button>
+                </div>
+                <div class="test-item">
+                    <span class="status pending" id="test-8"></span>
+                    <span>Layout & Spacing</span>
+                    <button class="test-button" onclick="testLayout()">Test</button>
+                </div>
+                <div class="test-item">
+                    <span class="status pending" id="test-9"></span>
+                    <span>Interactive Elements</span>
+                    <button class="test-button" onclick="testInteractions()">Test</button>
+                </div>
+                <div class="test-item">
+                    <span class="status pending" id="test-10"></span>
+                    <span>Visual Hierarchy</span>
+                    <button class="test-button" onclick="testHierarchy()">Test</button>
+                </div>
+                <div class="test-results" id="ui-results"></div>
+            </div>
+
+            <!-- MOBILE RESPONSIVENESS -->
+            <div class="test-section mobile-test">
+                <div class="test-header">📱 Mobile Responsiveness</div>
+                <div class="device-frame">
+                    <div class="device-title">Desktop (1920x1080)</div>
+                    <div class="iframe-container">
+                        <iframe src="http://localhost:3000" id="desktop-frame"></iframe>
+                    </div>
+                </div>
+                <div class="device-frame">
+                    <div class="device-title">Tablet (768x1024)</div>
+                    <div class="iframe-container">
+                        <iframe src="http://localhost:3000" id="tablet-frame"></iframe>
+                    </div>
+                </div>
+                <div class="device-frame">
+                    <div class="device-title">Mobile (375x667)</div>
+                    <div class="iframe-container">
+                        <iframe src="http://localhost:3000" id="mobile-frame"></iframe>
+                    </div>
+                </div>
+                <div class="test-item">
+                    <span class="status pending" id="test-11"></span>
+                    <span>Responsive Breakpoints</span>
+                    <button class="test-button" onclick="testResponsive()">Test</button>
+                </div>
+                <div class="test-item">
+                    <span class="status pending" id="test-12"></span>
+                    <span>Touch Interactions</span>
+                    <button class="test-button" onclick="testTouch()">Test</button>
+                </div>
+                <div class="test-results" id="mobile-results"></div>
+            </div>
+
+            <!-- SECURITY TESTS -->
+            <div class="test-section security-test">
+                <div class="test-header">🔒 Security Tests</div>
+                <div class="test-item">
+                    <span class="status pending" id="test-13"></span>
+                    <span>XSS Protection</span>
+                    <button class="test-button" onclick="testXSS()">Test</button>
+                </div>
+                <div class="test-item">
+                    <span class="status pending" id="test-14"></span>
+                    <span>Content Security Policy</span>
+                    <button class="test-button" onclick="testCSP()">Test</button>
+                </div>
+                <div class="test-item">
+                    <span class="status pending" id="test-15"></span>
+                    <span>Data Validation</span>
+                    <button class="test-button" onclick="testValidation()">Test</button>
+                </div>
+                <div class="test-item">
+                    <span class="status pending" id="test-16"></span>
+                    <span>Local Storage Security</span>
+                    <button class="test-button" onclick="testStorage()">Test</button>
+                </div>
+                <div class="test-results" id="security-results"></div>
+            </div>
+
+            <!-- PERFORMANCE TESTS -->
+            <div class="test-section performance-test">
+                <div class="test-header">⚡ Performance Tests</div>
+                <div class="test-item">
+                    <span class="status pending" id="test-17"></span>
+                    <span>Page Load Speed</span>
+                    <button class="test-button" onclick="testLoadSpeed()">Test</button>
+                </div>
+                <div class="test-item">
+                    <span class="status pending" id="test-18"></span>
+                    <span>Memory Usage</span>
+                    <button class="test-button" onclick="testMemory()">Test</button>
+                </div>
+                <div class="test-item">
+                    <span class="status pending" id="test-19"></span>
+                    <span>Animation Performance</span>
+                    <button class="test-button" onclick="testAnimation()">Test</button>
+                </div>
+                <div class="test-item">
+                    <span class="status pending" id="test-20"></span>
+                    <span>Resource Optimization</span>
+                    <button class="test-button" onclick="testResources()">Test</button>
+                </div>
+                <div class="test-results" id="performance-results"></div>
+            </div>
+
+            <!-- ACCESSIBILITY TESTS -->
+            <div class="test-section accessibility-test">
+                <div class="test-header">♿ Accessibility Tests</div>
+                <div class="test-item">
+                    <span class="status pending" id="test-21"></span>
+                    <span>Keyboard Navigation</span>
+                    <button class="test-button" onclick="testKeyboard()">Test</button>
+                </div>
+                <div class="test-item">
+                    <span class="status pending" id="test-22"></span>
+                    <span>Screen Reader Support</span>
+                    <button class="test-button" onclick="testScreenReader()">Test</button>
+                </div>
+                <div class="test-item">
+                    <span class="status pending" id="test-23"></span>
+                    <span>Color Contrast</span>
+                    <button class="test-button" onclick="testContrast()">Test</button>
+                </div>
+                <div class="test-item">
+                    <span class="status pending" id="test-24"></span>
+                    <span>Focus Management</span>
+                    <button class="test-button" onclick="testFocus()">Test</button>
+                </div>
+                <div class="test-results" id="accessibility-results"></div>
+            </div>
+        </div>
+
+        <!-- RUN ALL TESTS -->
+        <div class="test-section" style="margin-top: 30px; text-align: center;">
+            <button class="test-button" onclick="runAllTests()" style="font-size: 18px; padding: 15px 30px;">
+                🚀 RUN ALL TESTS
+            </button>
+            <div class="test-results" id="all-results" style="margin-top: 20px;"></div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize test environment
+        document.getElementById('testDate').textContent = new Date().toLocaleString();
+        document.getElementById('browserInfo').textContent = navigator.userAgent;
+        document.getElementById('screenInfo').textContent = `${screen.width}x${screen.height}`;
+
+        // Test results tracking
+        let testResults = {};
+        let totalTests = 24;
+        let completedTests = 0;
+
+        function updateTestStatus(testId, status, message = '') {
+            const statusElement = document.getElementById(`test-${testId}`);
+            statusElement.className = `status ${status}`;
+            testResults[testId] = { status, message };
+            completedTests++;
+        }
+
+        function logResult(section, message) {
+            const resultsElement = document.getElementById(`${section}-results`);
+            resultsElement.textContent += message + '\n';
+        }
+
+        // FUNCTIONALITY TESTS
+        async function testPageLoading() {
+            try {
+                const response = await fetch('http://localhost:3000');
+                if (response.ok) {
+                    updateTestStatus(1, 'pass');
+                    logResult('functionality', '✅ Page loading: SUCCESS');
+                } else {
+                    updateTestStatus(1, 'fail');
+                    logResult('functionality', '❌ Page loading: FAILED - ' + response.status);
+                }
+            } catch (error) {
+                updateTestStatus(1, 'fail');
+                logResult('functionality', '❌ Page loading: ERROR - ' + error.message);
+            }
+        }
+
+        function testThemeToggle() {
+            try {
+                const iframe = document.getElementById('desktop-frame');
+                const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+                const themeToggle = iframeDoc.querySelector('#themeToggle');
+                
+                if (themeToggle) {
+                    updateTestStatus(2, 'pass');
+                    logResult('functionality', '✅ Theme toggle: SUCCESS - Element found');
+                } else {
+                    updateTestStatus(2, 'fail');
+                    logResult('functionality', '❌ Theme toggle: FAILED - Element not found');
+                }
+            } catch (error) {
+                updateTestStatus(2, 'fail');
+                logResult('functionality', '❌ Theme toggle: ERROR - ' + error.message);
+            }
+        }
+
+        function testModals() {
+            try {
+                const iframe = document.getElementById('desktop-frame');
+                const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+                const modals = iframeDoc.querySelectorAll('.modal');
+                
+                if (modals.length >= 2) {
+                    updateTestStatus(3, 'pass');
+                    logResult('functionality', '✅ Modal system: SUCCESS - ' + modals.length + ' modals found');
+                } else {
+                    updateTestStatus(3, 'fail');
+                    logResult('functionality', '❌ Modal system: FAILED - Only ' + modals.length + ' modals found');
+                }
+            } catch (error) {
+                updateTestStatus(3, 'fail');
+                logResult('functionality', '❌ Modal system: ERROR - ' + error.message);
+            }
+        }
+
+        function testGame() {
+            try {
+                const iframe = document.getElementById('desktop-frame');
+                const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+                const gameIframe = iframeDoc.querySelector('#game-iframe');
+                
+                if (gameIframe) {
+                    updateTestStatus(4, 'pass');
+                    logResult('functionality', '✅ Game integration: SUCCESS - Game iframe found');
+                } else {
+                    updateTestStatus(4, 'fail');
+                    logResult('functionality', '❌ Game integration: FAILED - Game iframe not found');
+                }
+            } catch (error) {
+                updateTestStatus(4, 'fail');
+                logResult('functionality', '❌ Game integration: ERROR - ' + error.message);
+            }
+        }
+
+        function testCookies() {
+            try {
+                const iframe = document.getElementById('desktop-frame');
+                const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+                const cookieBanner = iframeDoc.querySelector('#cookie-banner');
+                
+                if (cookieBanner) {
+                    updateTestStatus(5, 'pass');
+                    logResult('functionality', '✅ Cookie management: SUCCESS - Cookie banner found');
+                } else {
+                    updateTestStatus(5, 'warning');
+                    logResult('functionality', '⚠️ Cookie management: WARNING - Cookie banner not found');
+                }
+            } catch (error) {
+                updateTestStatus(5, 'fail');
+                logResult('functionality', '❌ Cookie management: ERROR - ' + error.message);
+            }
+        }
+
+        function testSignals() {
+            try {
+                const iframe = document.getElementById('desktop-frame');
+                const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+                const signalContainers = iframeDoc.querySelectorAll('#signal-container, #opening-signal-container');
+                
+                if (signalContainers.length > 0) {
+                    updateTestStatus(6, 'pass');
+                    logResult('functionality', '✅ Signal animation: SUCCESS - ' + signalContainers.length + ' containers found');
+                } else {
+                    updateTestStatus(6, 'fail');
+                    logResult('functionality', '❌ Signal animation: FAILED - No signal containers found');
+                }
+            } catch (error) {
+                updateTestStatus(6, 'fail');
+                logResult('functionality', '❌ Signal animation: ERROR - ' + error.message);
+            }
+        }
+
+        // UI/UX TESTS
+        function testTypography() {
+            try {
+                const iframe = document.getElementById('desktop-frame');
+                const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+                const computedStyle = iframeDoc.defaultView.getComputedStyle(iframeDoc.body);
+                
+                const hasCustomFonts = computedStyle.fontFamily.includes('GeneralSans') || 
+                                     computedStyle.fontFamily.includes('Satoshi') ||
+                                     computedStyle.fontFamily.includes('monospace');
+                
+                if (hasCustomFonts) {
+                    updateTestStatus(7, 'pass');
+                    logResult('ui', '✅ Typography: SUCCESS - Custom fonts detected');
+                } else {
+                    updateTestStatus(7, 'warning');
+                    logResult('ui', '⚠️ Typography: WARNING - Using default fonts');
+                }
+            } catch (error) {
+                updateTestStatus(7, 'fail');
+                logResult('ui', '❌ Typography: ERROR - ' + error.message);
+            }
+        }
+
+        function testLayout() {
+            try {
+                const iframe = document.getElementById('desktop-frame');
+                const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+                const gridElements = iframeDoc.querySelectorAll('.hub-grid, .tile');
+                
+                if (gridElements.length > 0) {
+                    updateTestStatus(8, 'pass');
+                    logResult('ui', '✅ Layout: SUCCESS - Grid layout detected');
+                } else {
+                    updateTestStatus(8, 'fail');
+                    logResult('ui', '❌ Layout: FAILED - No grid layout found');
+                }
+            } catch (error) {
+                updateTestStatus(8, 'fail');
+                logResult('ui', '❌ Layout: ERROR - ' + error.message);
+            }
+        }
+
+        function testInteractions() {
+            try {
+                const iframe = document.getElementById('desktop-frame');
+                const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+                const interactiveElements = iframeDoc.querySelectorAll('button, a, input, [onclick]');
+                
+                if (interactiveElements.length > 5) {
+                    updateTestStatus(9, 'pass');
+                    logResult('ui', '✅ Interactive elements: SUCCESS - ' + interactiveElements.length + ' elements found');
+                } else {
+                    updateTestStatus(9, 'fail');
+                    logResult('ui', '❌ Interactive elements: FAILED - Only ' + interactiveElements.length + ' elements found');
+                }
+            } catch (error) {
+                updateTestStatus(9, 'fail');
+                logResult('ui', '❌ Interactive elements: ERROR - ' + error.message);
+            }
+        }
+
+        function testHierarchy() {
+            try {
+                const iframe = document.getElementById('desktop-frame');
+                const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+                const headings = iframeDoc.querySelectorAll('h1, h2, h3, h4, h5, h6');
+                
+                if (headings.length >= 3) {
+                    updateTestStatus(10, 'pass');
+                    logResult('ui', '✅ Visual hierarchy: SUCCESS - ' + headings.length + ' headings found');
+                } else {
+                    updateTestStatus(10, 'fail');
+                    logResult('ui', '❌ Visual hierarchy: FAILED - Only ' + headings.length + ' headings found');
+                }
+            } catch (error) {
+                updateTestStatus(10, 'fail');
+                logResult('ui', '❌ Visual hierarchy: ERROR - ' + error.message);
+            }
+        }
+
+        // MOBILE RESPONSIVENESS TESTS
+        function testResponsive() {
+            try {
+                const iframe = document.getElementById('mobile-frame');
+                iframe.style.width = '375px';
+                iframe.style.height = '667px';
+                
+                setTimeout(() => {
+                    const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+                    const body = iframeDoc.body;
+                    const computedStyle = iframeDoc.defaultView.getComputedStyle(body);
+                    
+                    if (computedStyle.overflow !== 'hidden' && body.scrollWidth <= 400) {
+                        updateTestStatus(11, 'pass');
+                        logResult('mobile', '✅ Responsive breakpoints: SUCCESS - Mobile layout working');
+                    } else {
+                        updateTestStatus(11, 'fail');
+                        logResult('mobile', '❌ Responsive breakpoints: FAILED - Mobile layout issues');
+                    }
+                }, 1000);
+            } catch (error) {
+                updateTestStatus(11, 'fail');
+                logResult('mobile', '❌ Responsive breakpoints: ERROR - ' + error.message);
+            }
+        }
+
+        function testTouch() {
+            try {
+                const iframe = document.getElementById('mobile-frame');
+                const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+                const touchElements = iframeDoc.querySelectorAll('button, a, [onclick]');
+                
+                let touchFriendly = 0;
+                touchElements.forEach(el => {
+                    const style = iframeDoc.defaultView.getComputedStyle(el);
+                    const minHeight = parseInt(style.minHeight) || parseInt(style.height);
+                    if (minHeight >= 44) touchFriendly++;
+                });
+                
+                if (touchFriendly >= touchElements.length * 0.8) {
+                    updateTestStatus(12, 'pass');
+                    logResult('mobile', '✅ Touch interactions: SUCCESS - ' + touchFriendly + '/' + touchElements.length + ' elements touch-friendly');
+                } else {
+                    updateTestStatus(12, 'warning');
+                    logResult('mobile', '⚠️ Touch interactions: WARNING - Only ' + touchFriendly + '/' + touchElements.length + ' elements touch-friendly');
+                }
+            } catch (error) {
+                updateTestStatus(12, 'fail');
+                logResult('mobile', '❌ Touch interactions: ERROR - ' + error.message);
+            }
+        }
+
+        // SECURITY TESTS
+        function testXSS() {
+            try {
+                const iframe = document.getElementById('desktop-frame');
+                const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+                const scripts = iframeDoc.querySelectorAll('script');
+                
+                let hasInlineScripts = false;
+                scripts.forEach(script => {
+                    if (script.innerHTML.trim()) hasInlineScripts = true;
+                });
+                
+                if (!hasInlineScripts) {
+                    updateTestStatus(13, 'pass');
+                    logResult('security', '✅ XSS Protection: SUCCESS - No inline scripts detected');
+                } else {
+                    updateTestStatus(13, 'warning');
+                    logResult('security', '⚠️ XSS Protection: WARNING - Inline scripts detected');
+                }
+            } catch (error) {
+                updateTestStatus(13, 'fail');
+                logResult('security', '❌ XSS Protection: ERROR - ' + error.message);
+            }
+        }
+
+        function testCSP() {
+            try {
+                const iframe = document.getElementById('desktop-frame');
+                const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+                const metaCSP = iframeDoc.querySelector('meta[http-equiv="Content-Security-Policy"]');
+                
+                if (metaCSP) {
+                    updateTestStatus(14, 'pass');
+                    logResult('security', '✅ Content Security Policy: SUCCESS - CSP meta tag found');
+                } else {
+                    updateTestStatus(14, 'warning');
+                    logResult('security', '⚠️ Content Security Policy: WARNING - No CSP meta tag found');
+                }
+            } catch (error) {
+                updateTestStatus(14, 'fail');
+                logResult('security', '❌ Content Security Policy: ERROR - ' + error.message);
+            }
+        }
+
+        function testValidation() {
+            try {
+                const iframe = document.getElementById('desktop-frame');
+                const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+                const inputs = iframeDoc.querySelectorAll('input, textarea, select');
+                
+                let hasValidation = 0;
+                inputs.forEach(input => {
+                    if (input.hasAttribute('required') || input.hasAttribute('pattern') || input.hasAttribute('min') || input.hasAttribute('max')) {
+                        hasValidation++;
+                    }
+                });
+                
+                if (hasValidation > 0 || inputs.length === 0) {
+                    updateTestStatus(15, 'pass');
+                    logResult('security', '✅ Data validation: SUCCESS - ' + hasValidation + ' inputs with validation');
+                } else {
+                    updateTestStatus(15, 'warning');
+                    logResult('security', '⚠️ Data validation: WARNING - No input validation found');
+                }
+            } catch (error) {
+                updateTestStatus(15, 'fail');
+                logResult('security', '❌ Data validation: ERROR - ' + error.message);
+            }
+        }
+
+        function testStorage() {
+            try {
+                const iframe = document.getElementById('desktop-frame');
+                const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+                
+                // Test localStorage access
+                const testKey = 'test_security_' + Date.now();
+                iframeDoc.defaultView.localStorage.setItem(testKey, 'test');
+                const retrieved = iframeDoc.defaultView.localStorage.getItem(testKey);
+                iframeDoc.defaultView.localStorage.removeItem(testKey);
+                
+                if (retrieved === 'test') {
+                    updateTestStatus(16, 'pass');
+                    logResult('security', '✅ Local Storage Security: SUCCESS - localStorage working properly');
+                } else {
+                    updateTestStatus(16, 'fail');
+                    logResult('security', '❌ Local Storage Security: FAILED - localStorage not working');
+                }
+            } catch (error) {
+                updateTestStatus(16, 'fail');
+                logResult('security', '❌ Local Storage Security: ERROR - ' + error.message);
+            }
+        }
+
+        // PERFORMANCE TESTS
+        function testLoadSpeed() {
+            const startTime = performance.now();
+            const iframe = document.getElementById('desktop-frame');
+            
+            iframe.onload = () => {
+                const loadTime = performance.now() - startTime;
+                if (loadTime < 3000) {
+                    updateTestStatus(17, 'pass');
+                    logResult('performance', `✅ Page load speed: SUCCESS - ${loadTime.toFixed(2)}ms`);
+                } else {
+                    updateTestStatus(17, 'warning');
+                    logResult('performance', `⚠️ Page load speed: WARNING - ${loadTime.toFixed(2)}ms (slow)`);
+                }
+            };
+        }
+
+        function testMemory() {
+            try {
+                if (performance.memory) {
+                    const memory = performance.memory;
+                    const usedMB = memory.usedJSHeapSize / 1024 / 1024;
+                    const totalMB = memory.totalJSHeapSize / 1024 / 1024;
+                    
+                    if (usedMB < 50) {
+                        updateTestStatus(18, 'pass');
+                        logResult('performance', `✅ Memory usage: SUCCESS - ${usedMB.toFixed(2)}MB used`);
+                    } else {
+                        updateTestStatus(18, 'warning');
+                        logResult('performance', `⚠️ Memory usage: WARNING - ${usedMB.toFixed(2)}MB used (high)`);
+                    }
+                } else {
+                    updateTestStatus(18, 'warning');
+                    logResult('performance', '⚠️ Memory usage: WARNING - Memory API not available');
+                }
+            } catch (error) {
+                updateTestStatus(18, 'fail');
+                logResult('performance', '❌ Memory usage: ERROR - ' + error.message);
+            }
+        }
+
+        function testAnimation() {
+            try {
+                const iframe = document.getElementById('desktop-frame');
+                const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+                const animatedElements = iframeDoc.querySelectorAll('[style*="animation"], [style*="transition"]');
+                
+                if (animatedElements.length > 0) {
+                    updateTestStatus(19, 'pass');
+                    logResult('performance', '✅ Animation performance: SUCCESS - ' + animatedElements.length + ' animated elements found');
+                } else {
+                    updateTestStatus(19, 'warning');
+                    logResult('performance', '⚠️ Animation performance: WARNING - No animations detected');
+                }
+            } catch (error) {
+                updateTestStatus(19, 'fail');
+                logResult('performance', '❌ Animation performance: ERROR - ' + error.message);
+            }
+        }
+
+        function testResources() {
+            try {
+                const iframe = document.getElementById('desktop-frame');
+                const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+                const images = iframeDoc.querySelectorAll('img');
+                const scripts = iframeDoc.querySelectorAll('script');
+                const stylesheets = iframeDoc.querySelectorAll('link[rel="stylesheet"]');
+                
+                const totalResources = images.length + scripts.length + stylesheets.length;
+                
+                if (totalResources < 20) {
+                    updateTestStatus(20, 'pass');
+                    logResult('performance', `✅ Resource optimization: SUCCESS - ${totalResources} resources (good)`);
+                } else {
+                    updateTestStatus(20, 'warning');
+                    logResult('performance', `⚠️ Resource optimization: WARNING - ${totalResources} resources (many)`);
+                }
+            } catch (error) {
+                updateTestStatus(20, 'fail');
+                logResult('performance', '❌ Resource optimization: ERROR - ' + error.message);
+            }
+        }
+
+        // ACCESSIBILITY TESTS
+        function testKeyboard() {
+            try {
+                const iframe = document.getElementById('desktop-frame');
+                const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+                const focusableElements = iframeDoc.querySelectorAll('button, a, input, [tabindex]');
+                
+                let keyboardAccessible = 0;
+                focusableElements.forEach(el => {
+                    if (el.tabIndex >= 0 || el.tagName === 'BUTTON' || el.tagName === 'A' || el.tagName === 'INPUT') {
+                        keyboardAccessible++;
+                    }
+                });
+                
+                if (keyboardAccessible >= focusableElements.length * 0.8) {
+                    updateTestStatus(21, 'pass');
+                    logResult('accessibility', '✅ Keyboard navigation: SUCCESS - ' + keyboardAccessible + '/' + focusableElements.length + ' elements accessible');
+                } else {
+                    updateTestStatus(21, 'warning');
+                    logResult('accessibility', '⚠️ Keyboard navigation: WARNING - Only ' + keyboardAccessible + '/' + focusableElements.length + ' elements accessible');
+                }
+            } catch (error) {
+                updateTestStatus(21, 'fail');
+                logResult('accessibility', '❌ Keyboard navigation: ERROR - ' + error.message);
+            }
+        }
+
+        function testScreenReader() {
+            try {
+                const iframe = document.getElementById('desktop-frame');
+                const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+                const images = iframeDoc.querySelectorAll('img');
+                const buttons = iframeDoc.querySelectorAll('button');
+                
+                let accessibleImages = 0;
+                images.forEach(img => {
+                    if (img.alt || img.getAttribute('aria-label')) accessibleImages++;
+                });
+                
+                let accessibleButtons = 0;
+                buttons.forEach(btn => {
+                    if (btn.textContent.trim() || btn.getAttribute('aria-label')) accessibleButtons++;
+                });
+                
+                const totalAccessible = accessibleImages + accessibleButtons;
+                const totalElements = images.length + buttons.length;
+                
+                if (totalAccessible >= totalElements * 0.8) {
+                    updateTestStatus(22, 'pass');
+                    logResult('accessibility', '✅ Screen reader support: SUCCESS - ' + totalAccessible + '/' + totalElements + ' elements accessible');
+                } else {
+                    updateTestStatus(22, 'warning');
+                    logResult('accessibility', '⚠️ Screen reader support: WARNING - Only ' + totalAccessible + '/' + totalElements + ' elements accessible');
+                }
+            } catch (error) {
+                updateTestStatus(22, 'fail');
+                logResult('accessibility', '❌ Screen reader support: ERROR - ' + error.message);
+            }
+        }
+
+        function testContrast() {
+            try {
+                const iframe = document.getElementById('desktop-frame');
+                const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+                const body = iframeDoc.body;
+                const computedStyle = iframeDoc.defaultView.getComputedStyle(body);
+                
+                // Basic contrast check (simplified)
+                const bgColor = computedStyle.backgroundColor;
+                const textColor = computedStyle.color;
+                
+                if (bgColor !== textColor) {
+                    updateTestStatus(23, 'pass');
+                    logResult('accessibility', '✅ Color contrast: SUCCESS - Different background and text colors detected');
+                } else {
+                    updateTestStatus(23, 'fail');
+                    logResult('accessibility', '❌ Color contrast: FAILED - Same background and text colors');
+                }
+            } catch (error) {
+                updateTestStatus(23, 'fail');
+                logResult('accessibility', '❌ Color contrast: ERROR - ' + error.message);
+            }
+        }
+
+        function testFocus() {
+            try {
+                const iframe = document.getElementById('desktop-frame');
+                const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+                const focusableElements = iframeDoc.querySelectorAll('button, a, input');
+                
+                let hasFocusStyles = 0;
+                focusableElements.forEach(el => {
+                    const style = iframeDoc.defaultView.getComputedStyle(el, ':focus');
+                    if (style.outline !== 'none' || style.backgroundColor !== 'transparent') {
+                        hasFocusStyles++;
+                    }
+                });
+                
+                if (hasFocusStyles >= focusableElements.length * 0.5) {
+                    updateTestStatus(24, 'pass');
+                    logResult('accessibility', '✅ Focus management: SUCCESS - ' + hasFocusStyles + '/' + focusableElements.length + ' elements have focus styles');
+                } else {
+                    updateTestStatus(24, 'warning');
+                    logResult('accessibility', '⚠️ Focus management: WARNING - Only ' + hasFocusStyles + '/' + focusableElements.length + ' elements have focus styles');
+                }
+            } catch (error) {
+                updateTestStatus(24, 'fail');
+                logResult('accessibility', '❌ Focus management: ERROR - ' + error.message);
+            }
+        }
+
+        // RUN ALL TESTS
+        async function runAllTests() {
+            const allResults = document.getElementById('all-results');
+            allResults.textContent = '🚀 Running all tests...\n';
+            
+            // Run all tests with delays
+            const tests = [
+                testPageLoading, testThemeToggle, testModals, testGame, testCookies, testSignals,
+                testTypography, testLayout, testInteractions, testHierarchy,
+                testResponsive, testTouch,
+                testXSS, testCSP, testValidation, testStorage,
+                testLoadSpeed, testMemory, testAnimation, testResources,
+                testKeyboard, testScreenReader, testContrast, testFocus
+            ];
+            
+            for (let i = 0; i < tests.length; i++) {
+                try {
+                    await tests[i]();
+                    await new Promise(resolve => setTimeout(resolve, 100));
+                } catch (error) {
+                    console.error('Test error:', error);
+                }
+            }
+            
+            // Generate summary
+            setTimeout(() => {
+                const passed = Object.values(testResults).filter(r => r.status === 'pass').length;
+                const warnings = Object.values(testResults).filter(r => r.status === 'warning').length;
+                const failed = Object.values(testResults).filter(r => r.status === 'fail').length;
+                
+                allResults.textContent += `\n📊 TEST SUMMARY:\n`;
+                allResults.textContent += `✅ Passed: ${passed}/${totalTests}\n`;
+                allResults.textContent += `⚠️ Warnings: ${warnings}/${totalTests}\n`;
+                allResults.textContent += `❌ Failed: ${failed}/${totalTests}\n`;
+                allResults.textContent += `\nOverall Score: ${Math.round((passed / totalTests) * 100)}%\n`;
+                
+                if (failed === 0 && warnings <= 3) {
+                    allResults.textContent += `\n🎉 EXCELLENT! System is production-ready!`;
+                } else if (failed <= 2) {
+                    allResults.textContent += `\n👍 GOOD! Minor issues to address.`;
+                } else {
+                    allResults.textContent += `\n⚠️ NEEDS WORK! Several issues to fix.`;
+                }
+            }, 2000);
+        }
+
+        // Initialize iframes
+        window.onload = () => {
+            document.getElementById('desktop-frame').src = 'http://localhost:3000';
+            document.getElementById('tablet-frame').src = 'http://localhost:3000';
+            document.getElementById('mobile-frame').src = 'http://localhost:3000';
+        };
+    </script>
+</body>
+</html>

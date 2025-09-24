@@ -1,0 +1,31 @@
+# Project Nostalgia Development Requirements
+# 
+# RECOMMENDED: Use conda environment 'ai-chatbot' which has most packages pre-installed
+# 
+# To activate: conda activate ai-chatbot
+# To start notebook: jupyter notebook nostalgia_development.ipynb
+#
+# If using pip instead of conda, install with: pip install -r requirements.txt
+
+# Core libraries (already in ai-chatbot env)
+requests>=2.28.0
+numpy>=2.2.0
+matplotlib>=3.10.0
+
+# Jupyter notebook (already in ai-chatbot env)
+jupyter>=4.0.0
+ipython>=8.0.0
+
+# Audio processing (already in ai-chatbot env)
+librosa>=0.11.0
+pysoundfile>=0.13.0  # Alternative to soundfile
+
+# Web scraping (already in ai-chatbot env)
+beautifulsoup4>=4.13.0
+selenium>=4.24.0
+
+# Data processing (already in ai-chatbot env)
+pandas>=2.3.0
+
+# Additional packages that might be useful
+scipy>=1.16.0  # Already in ai-chatbot env
