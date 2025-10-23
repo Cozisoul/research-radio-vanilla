@@ -64,6 +64,12 @@ This approach is not an argument against complexity, but a demand for intentiona
     }
   ],
   
+  "listening": [
+    { "title": "Nujabes - Feather", "artist": "Nujabes ft. Cise Starr, Akin", "service": "YouTube", "type": "track", "url": "https://www.youtube.com/watch?v=8In-TG4b_TA" },
+    { "title": "LoFi Jazzhop Mix", "artist": "Assorted Artists", "service": "SoundCloud", "type": "playlist", "url": "https://soundcloud.com/search/sets?q=lofi%20jazzhop" },
+    { "title": "Creative Flow", "artist": "Playlist", "service": "Spotify", "type": "playlist", "url": "https://open.spotify.com/playlist/37i9dQZF1DX4sWSpwq3LiO" }
+  ],
+  
   "projects": [
     { "title": "TMM-OS", "href": "https://github.com/Cozisoul/tmm-os", "note": "A personal operating system for managing a creative practice." },
     { "title": "*nothing... agency", "href": "https://github.com/Cozisoul/nothing-agency", "note": "An experimental agency for building world-class digital experiences." },

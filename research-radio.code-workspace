@@ -1,0 +1,13 @@
+{
+	"folders": [
+		{
+			"path": "../research-radio"
+		},
+		{
+			"path": "../Downloads/project-nostalgia"
+		}
+	],
+	"settings": {
+		"git.ignoreLimitWarning": true
+	}
+}

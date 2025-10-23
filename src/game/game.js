@@ -1,20 +1,57 @@
-const bgCanvas = document.getElementById("canvas-bg");
-const mainCanvas = document.getElementById("canvas-main");
-const bgCtx = bgCanvas.getContext("2d");
+// Single-canvas setup: use one canvas for everything
+const mainCanvas = document.getElementById("game-canvas") || document.getElementById("canvas-main") || document.getElementById("canvas-bg");
+const bgCanvas = mainCanvas;
 const mainCtx = mainCanvas.getContext("2d");
+const bgCtx = mainCtx;
 
+// Ensure internal canvas resolution (logical size)
 mainCanvas.width = 840;
 mainCanvas.height = 480;
 bgCanvas.width = 840;
 bgCanvas.height = 480;
 
-const buttonUp = document.getElementById("button-up");
-const buttonDown = document.getElementById("button-down");
-const buttonLeft = document.getElementById("button-left");
-const buttonRight = document.getElementById("button-right");
-const buttonFire = document.getElementById("button-fire");
-const buttonX = document.getElementById("button-x");
+// Resize canvas to fit container with EXACT 840:480 aspect ratio maintained
+function resizeCanvasToContainer() {
+  const container = document.getElementById('game-container');
+  if (!container || !mainCanvas) return;
+
+  const rect = container.getBoundingClientRect();
+  const containerWidth = rect.width;
+  const containerHeight = rect.height;
+
+  // The container has aspect-ratio: 840 / 480 set in CSS, so it maintains the ratio
+  // We just need to make the canvas fill the container exactly
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  // Set CSS size to fill container exactly
+  mainCanvas.style.width = `${containerWidth}px`;
+  mainCanvas.style.height = `${containerHeight}px`;
+
+  // Set internal resolution for crisp rendering
+  mainCanvas.width = Math.round(containerWidth * dpr);
+  mainCanvas.height = Math.round(containerHeight * dpr);
+
+  // Scale context so drawing uses CSS pixel coordinates
+  mainCtx.setTransform(1, 0, 0, 1, 0, 0);
+  mainCtx.scale(dpr, dpr);
+
+  // Keep internal logical size for game logic (but scaled)
+  // The game logic still uses 840x480 coordinate system
+  // But the rendering is scaled to fit the container
+}
+
+// Safe fallbacks for optional on-screen controls
+const __noopEl = { addEventListener: () => {} };
+const buttonUp = document.getElementById("button-up") || __noopEl;
+const buttonDown = document.getElementById("button-down") || __noopEl;
+const buttonLeft = document.getElementById("button-left") || __noopEl;
+const buttonRight = document.getElementById("button-right") || __noopEl;
+const buttonFire = document.getElementById("button-fire") || __noopEl;
+const buttonX = document.getElementById("button-x") || __noopEl;
 const fullscreenButton = document.getElementById("fullscreen-btn");
+
+// Canvas UI buttons (computed each frame in UI.draw)
+let canvasButtons = [];
 
 // SVG Sprites - Research Radio Styling
 const mainSprites = {
@@ -466,29 +503,34 @@ class InputHandler {
         // keyboard events
         window.addEventListener("keydown", (e) => {
             e.preventDefault();  //prevents the page scrolling
-            if (gameOver || !level.active || gamePause) return;
+            // Allow ENTER during main screen or game over
+            if (!level.active) return;
             switch (e.key) {
                 case "ArrowLeft":
+                    if (gameOver || isMainScreen || gamePause) break;
                     keys.ArrowLeft.pressed = true;
                     break;
                 case "ArrowRight":
+                    if (gameOver || isMainScreen || gamePause) break;
                     keys.ArrowRight.pressed = true;
                     break;
                 case "ArrowUp":
+                    if (gameOver || isMainScreen || gamePause) break;
                     keys.ArrowUp.pressed = true;
                     break;
                 case "ArrowDown":
+                    if (gameOver || isMainScreen || gamePause) break;
                     keys.ArrowDown.pressed = true;
                     break;
                 case " ":
-                    if (!keys.space.pressed) {
+                    if (!keys.space.pressed && !gameOver && !isMainScreen && !gamePause) {
                         this.level.playerProjectiles.push(new Projectile(true, this.level.player));
                         keys.space.pressed = true;
                     }
                     break;
                 case "X":
                 case "x":
-                    if (!keys.x.pressed) {
+                    if (!keys.x.pressed && !gameOver && !isMainScreen && !gamePause) {
                         if (specialCount > 0) {
                             switch (specialAtttack) {
                                 case "missile": this.level.playerSpecial.push(new Missile(this.level));
@@ -504,10 +546,17 @@ class InputHandler {
                     }
                     break;
                 case "Enter":
-                    // Restart game if game over
                     if (gameOver) {
                         restart();
+                    } else if (isMainScreen) {
+                        gameStart();
                     }
+                    break;
+                case "p":
+                case "P":
+                    // Pause toggle
+                    gamePause = !gamePause;
+                    if (pauseButton) pauseButton.innerHTML = gamePause ? "Resume" : "Pause";
                     break;
             }
         });
@@ -1743,30 +1792,22 @@ class UI {
         this.height = 40;
     }
     draw() {
-        // HUD is now handled by HTML elements - no canvas drawing needed
-        // Update HTML HUD elements instead
-        this.updateHTMLHUD();
-    }
-    
-    updateHTMLHUD() {
-        // Update HTML HUD elements with current game state
-        const scoreElement = document.getElementById('score');
-        const livesElement = document.getElementById('lives');
-        const specialTypeElement = document.getElementById('special-type');
-        const specialCountElement = document.getElementById('special-count');
-        
-        if (scoreElement) {
-            scoreElement.textContent = playerScore.toString().padStart(6, '0');
-        }
-        if (livesElement) {
-            livesElement.textContent = lives.toString();
-        }
-        if (specialTypeElement) {
-            specialTypeElement.textContent = specialAtttack.toUpperCase();
-        }
-        if (specialCountElement) {
-            specialCountElement.textContent = specialCount.toString();
-        }
+        // Draw minimal HUD directly on canvas
+        mainCtx.save();
+        mainCtx.fillStyle = isLevelDark ? '#FFF8E7' : '#0e0e0e';
+        mainCtx.font = 'bold 16px monospace';
+        mainCtx.textBaseline = 'top';
+        // Score (left)
+        mainCtx.fillText(`SCORE: ${playerScore.toString().padStart(6,'0')}`, 12, 8);
+        // Lives (center)
+        const livesText = `LIVES: ${'❤'.repeat(Math.max(0, Math.min(lives, 7)))}`;
+        const livesWidth = mainCtx.measureText(livesText).width;
+        mainCtx.fillText(livesText, (mainCanvas.width - livesWidth)/2, 8);
+        // Special (right)
+        const specialText = `SPECIAL: ${specialAtttack.toUpperCase()} x${specialCount}`;
+        const specWidth = mainCtx.measureText(specialText).width;
+        mainCtx.fillText(specialText, mainCanvas.width - specWidth - 12, 8);
+        mainCtx.restore();
     }
 }
 // Star Particle effect in the home screen
@@ -3278,7 +3319,7 @@ function gameWin() {
     
     if (gameOverScreen && finalScore) {
         // Update final score
-        finalScore.textContent = score.toString().padStart(6, '0');
+        finalScore.textContent = playerScore.toString().padStart(6, '0');
         
         // Update title and message
         const title = gameOverScreen.querySelector('h2');
@@ -3336,7 +3377,7 @@ function restart() {
     gameOver = false;
     gamePause = false;
     isMainScreen = true;
-    score = 0;
+    playerScore = 0;
     lives = 4;
     specialCount = 3;
     
@@ -3398,118 +3439,22 @@ function animate(timestamp) {
 
 // Initialize game when DOM is loaded
 function initGame() {
-    console.log('Initializing Space Impact game...');
+  console.log('Initializing Space Impact game...');
+  
+  // Fit canvas to container and device pixel ratio
+  resizeCanvasToContainer();
+  
+  // Observe container size changes (fullscreen, layout shifts)
+  const container = document.getElementById('game-container');
+  if (container && 'ResizeObserver' in window) {
+    const ro = new ResizeObserver(() => resizeCanvasToContainer());
+    ro.observe(container);
+  }
     
-    // Calculate optimal canvas size based on container
-    const container = document.getElementById('game-container');
-    const containerRect = container ? container.getBoundingClientRect() : { width: 400, height: 300 };
-    
-    // Maintain aspect ratio but fit in container
-    const aspectRatio = 840 / 480;
-    let canvasWidth = Math.min(840, containerRect.width - 20);
-    let canvasHeight = canvasWidth / aspectRatio;
-    
-    if (canvasHeight > containerRect.height - 20) {
-        canvasHeight = containerRect.height - 20;
-        canvasWidth = canvasHeight * aspectRatio;
-    }
-    
-    // Set canvas sizes
-    bgCanvas.width = 840;
-    bgCanvas.height = 480;
-    mainCanvas.width = 840;
-    mainCanvas.height = 480;
-    
-    // Set display size
-    bgCanvas.style.width = canvasWidth + 'px';
-    bgCanvas.style.height = canvasHeight + 'px';
-    mainCanvas.style.width = canvasWidth + 'px';
-    mainCanvas.style.height = canvasHeight + 'px';
-    
-    // Initialize game state
-    isMainScreen = true;
-    gameOver = false;
-    gamePause = false;
-    newGame = false;
-    
-    // Start the game loop
-    animate(0);
-    
-    console.log('Space Impact game initialized successfully');
+  // Initialize game state
+  isMainScreen = true;
+  gameOver = false;
+  gamePause = false;
 }
 
-// Start game when page loads
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initGame);
-} else {
-    initGame();
-}
-
-// Position buttons after initialization
-setTimeout(() => {
-    if (playButton && exitButton) {
-        playButton.style.top = `${bgCanvas.getBoundingClientRect().height - 70}`+"px";
-        exitButton.style.top = `${bgCanvas.getBoundingClientRect().height - 70}`+"px";
-    }
-}, 100);
-
-if (exitButton) {
-    exitButton.addEventListener("click", () => {
-    document.location.reload();   // !!! reloading this because game not loading properly second time, tried everything, still unknown bug
-});
-pauseButton.addEventListener("click", () => {
-    gamePause = !gamePause;
-    if (gamePause) pauseButton.innerHTML = "Resume";
-    else pauseButton.innerHTML = "Pause";
-    pauseButton.blur();
-});
-
-// Initialize button states
-if (playButton) playButton.style.display = "block";
-if (pauseButton) pauseButton.style.visibility = "hidden";
-
-playButton.addEventListener("click", gameStart);
-exitButton.addEventListener("click", gameStart);
-
-// Fullscreen button event listener
-if (fullscreenButton) {
-    fullscreenButton.addEventListener("click", () => {
-        const gameContainer = document.getElementById('game-container');
-        if (gameContainer) {
-            if (gameContainer.requestFullscreen) {
-                gameContainer.requestFullscreen();
-            } else if (gameContainer.webkitRequestFullscreen) {
-                gameContainer.webkitRequestFullscreen();
-            } else if (gameContainer.msRequestFullscreen) {
-                gameContainer.msRequestFullscreen();
-            }
-        }
-    });
-}
-
-window.addEventListener("resize", ()=>{
-    // Recalculate canvas size on resize
-    const container = document.getElementById('game-container');
-    if (container) {
-        const containerRect = container.getBoundingClientRect();
-        const aspectRatio = 840 / 480;
-        let canvasWidth = Math.min(840, containerRect.width - 20);
-        let canvasHeight = canvasWidth / aspectRatio;
-        
-        if (canvasHeight > containerRect.height - 20) {
-            canvasHeight = containerRect.height - 20;
-            canvasWidth = canvasHeight * aspectRatio;
-        }
-        
-        bgCanvas.style.width = canvasWidth + 'px';
-        bgCanvas.style.height = canvasHeight + 'px';
-        mainCanvas.style.width = canvasWidth + 'px';
-        mainCanvas.style.height = canvasHeight + 'px';
-    }
-    
-    if (playButton && exitButton) {
-        playButton.style.top = `${bgCanvas.getBoundingClientRect().height - 70}`+"px";
-        exitButton.style.top = `${bgCanvas.getBoundingClientRect().height - 70}`+"px";
-    }
-});
-}
+window.addEventListener("resize", resizeCanvasToContainer);

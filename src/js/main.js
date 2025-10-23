@@ -24,6 +24,7 @@ const dom = {
   journalList: document.getElementById('journalList'),
   projectList: document.getElementById('projectList'),
   currentList: document.getElementById('currentList'),
+  listeningList: document.getElementById('listeningList'),
   liveDataComponent: document.getElementById('live-data-component'),
   sensorControl: document.getElementById('sensor-control'),
   signalPlayerContainer: document.getElementById('signal-player-container'),
@@ -86,6 +87,19 @@ function renderJournalEntries() {
     `).join('');
   
   dom.journalList.innerHTML = entries;
+}
+
+function renderListening() {
+  if (!dom.listeningList) return;
+  const items = (db.listening || []).map(item => `
+    <li>
+      <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="project-link">
+        <div class="project-title">${item.title}</div>
+        <div class="project-note">${item.artist ? `${item.artist} • ` : ''}${item.service}${item.type ? ` • ${item.type}` : ''}</div>
+      </a>
+    </li>
+  `).join('');
+  dom.listeningList.innerHTML = items;
 }
 
 function renderProjects() {
@@ -659,39 +673,20 @@ function initializeSignalPlayer() {
   if (dom.signalPlayerContainer) {
     dom.signalPlayerContainer.innerHTML = `
       <div class="signal-player">
-        <span class="signal-label">SIGNAL:</span>
+        <span class="signal-label">CARTOON STREAM:</span>
         <div class="signal-visualizer">
           <div class="signal-bar" id="signalBar"></div>
         </div>
-        <button id="signalPlayBtn" class="signal-play-btn" aria-label="Play Signal">
+        <button id="signalPlayBtn" class="signal-play-btn" aria-label="Play Cartoon Stream" title="Play/Pause Cartoon Nostalgia Stream">
           <span class="material-icons">play_arrow</span>
         </button>
-        <span class="signal-status" id="signalStatus">OFFLINE</span>
+        <span class="signal-status" id="signalStatus">READY</span>
       </div>
     `;
   }
 
-  // Animate signal bar
-  function animateSignal() {
-    const signalBar = document.getElementById('signalBar');
-    const signalStatus = document.getElementById('signalStatus');
-    
-    if (signalBar && signalStatus) {
-      const intensity = Math.random() * 100;
-      signalBar.style.width = `${intensity}%`;
-
-      if (intensity > 50) {
-        signalStatus.textContent = 'ONLINE';
-        signalStatus.style.color = 'var(--clr-success)';
-  } else {
-        signalStatus.textContent = 'OFFLINE';
-        signalStatus.style.color = 'var(--clr-muted)';
-      }
-    }
-  }
-
-  // Start signal animation
-  setInterval(animateSignal, 100);
+  // Don't auto-animate signal bar - only animate when user clicks play
+  // Signal animation is now controlled by the play button
 }
 
 function initializeDateTimeLocation() {
@@ -751,6 +746,11 @@ function initializeSignalPlayButton() {
         signalInterval = null;
       }
       
+      // Stop cartoon playback
+      if (window.workingNostalgia) {
+        window.workingNostalgia.pause();
+      }
+      
       // Reset signal bar
       const signalBar = document.getElementById('signalBar');
       if (signalBar) {
@@ -759,7 +759,7 @@ function initializeSignalPlayButton() {
       
       const signalStatus = document.getElementById('signalStatus');
       if (signalStatus) {
-        signalStatus.textContent = 'OFFLINE';
+        signalStatus.textContent = 'STOPPED';
         signalStatus.style.color = 'var(--clr-muted)';
       }
     } else {
@@ -767,6 +767,11 @@ function initializeSignalPlayButton() {
       isPlaying = true;
       signalPlayBtn.classList.add('playing');
       signalPlayBtn.innerHTML = '<span class="material-icons">pause</span>';
+      
+      // Start cartoon playback
+      if (window.workingNostalgia) {
+        window.workingNostalgia.play();
+      }
       
       // Start signal animation
       signalInterval = setInterval(() => {
@@ -778,11 +783,11 @@ function initializeSignalPlayButton() {
           signalBar.style.width = `${intensity}%`;
 
           if (intensity > 50) {
-            signalStatus.textContent = 'ONLINE';
+            signalStatus.textContent = 'STREAMING';
             signalStatus.style.color = 'var(--clr-success)';
           } else {
-            signalStatus.textContent = 'OFFLINE';
-            signalStatus.style.color = 'var(--clr-muted)';
+            signalStatus.textContent = 'BUFFERING';
+            signalStatus.style.color = 'var(--clr-accent)';
           }
         }
       }, 100);
@@ -791,27 +796,8 @@ function initializeSignalPlayButton() {
 }
 
 function initializeSignalLibrary() {
-  const figureSvgs = document.querySelectorAll('.figure-svg');
-  let currentFigure = 0;
-  
-  // Show first figure by default
-  if (figureSvgs.length > 0) {
-    figureSvgs[0].style.display = 'block';
-  }
-  
-  // Cycle through figures every 4 seconds
-  setInterval(() => {
-    if (figureSvgs.length > 1) {
-      // Hide current figure
-      figureSvgs[currentFigure].style.display = 'none';
-      
-      // Move to next figure
-      currentFigure = (currentFigure + 1) % figureSvgs.length;
-      
-      // Show next figure
-      figureSvgs[currentFigure].style.display = 'block';
-    }
-  }, 4000);
+  // Placeholder signal library removed - signals are now dynamically generated
+  // This function is kept for backward compatibility but does nothing
 }
 
 /* ================================================================
@@ -895,6 +881,7 @@ function init() {
   renderJournalEntries();
   renderProjects();
   renderCurrentInput();
+  renderListening();
   
   // Setup collapsible headings
   setupCollapsibleHeadings();
@@ -1032,6 +1019,9 @@ function init() {
   setupAdminEventListeners();
   document.addEventListener('keydown', handleAdminKeyPress);
   
+  // Initialize game fullscreen button
+  initializeGameFullscreen();
+  
   // Theme initialization is handled in the init() function above
   
   // Initialize live data
@@ -1040,6 +1030,68 @@ function init() {
   }
   
   console.log('Research Radio v1.0 - Ready');
+}
+
+/* ================================================================
+ *  9️⃣  GAME FULLSCREEN FUNCTIONALITY
+ * ================================================================ */
+function initializeGameFullscreen() {
+  const fullscreenBtn = document.getElementById('game-fullscreen-btn');
+  const gameContainer = document.querySelector('.game-container');
+  const gameIframe = document.getElementById('game-iframe');
+  
+  if (!fullscreenBtn || !gameContainer) return;
+  
+  let isFullscreen = false;
+  
+  fullscreenBtn.addEventListener('click', () => {
+    if (!isFullscreen) {
+      // Enter fullscreen
+      gameContainer.classList.add('fullscreen');
+      fullscreenBtn.querySelector('.material-icons').textContent = 'fullscreen_exit';
+      isFullscreen = true;
+      
+      // Try native fullscreen API
+      if (gameContainer.requestFullscreen) {
+        gameContainer.requestFullscreen().catch(err => {
+          console.log('Fullscreen request failed:', err);
+        });
+      } else if (gameContainer.webkitRequestFullscreen) {
+        gameContainer.webkitRequestFullscreen();
+      }
+    } else {
+      // Exit fullscreen
+      gameContainer.classList.remove('fullscreen');
+      fullscreenBtn.querySelector('.material-icons').textContent = 'fullscreen';
+      isFullscreen = false;
+      
+      // Exit native fullscreen
+      if (document.exitFullscreen) {
+        document.exitFullscreen().catch(err => {
+          console.log('Exit fullscreen failed:', err);
+        });
+      } else if (document.webkitExitFullscreen) {
+        document.webkitExitFullscreen();
+      }
+    }
+  });
+  
+  // Listen for ESC key to exit fullscreen
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement) {
+      gameContainer.classList.remove('fullscreen');
+      fullscreenBtn.querySelector('.material-icons').textContent = 'fullscreen';
+      isFullscreen = false;
+    }
+  });
+  
+  document.addEventListener('webkitfullscreenchange', () => {
+    if (!document.webkitFullscreenElement) {
+      gameContainer.classList.remove('fullscreen');
+      fullscreenBtn.querySelector('.material-icons').textContent = 'fullscreen';
+      isFullscreen = false;
+    }
+  });
 }
 
 /* ================================================================

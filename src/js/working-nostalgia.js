@@ -10,11 +10,8 @@
         constructor() {
             this.cartoonData = null;
             this.currentCartoon = null;
-            this.audioContext = null;
-            this.analyser = null;
-            this.dataArray = null;
-            this.currentSource = null;
             this.animationFrameId = null;
+            this.playbackTimeout = null;
             this.isPlaying = false;
             this.currentIndex = 0;
             
@@ -28,10 +25,7 @@
                 // Load cartoon data
                 await this.loadCartoonData();
                 
-                // Initialize audio context
-                this.initAudio();
-                
-                // Start the system
+                // Start the system (no audio needed)
                 this.startNostalgia();
                 
                 console.log('✅ Working Nostalgia System initialized successfully!');
@@ -87,25 +81,17 @@
             };
         }
 
-        initAudio() {
-            if (!this.audioContext) {
-                this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
-                this.analyser = this.audioContext.createAnalyser();
-                this.analyser.fftSize = 256;
-                this.dataArray = new Uint8Array(this.analyser.frequencyBinCount);
-            }
-        }
 
         startNostalgia() {
             console.log('🎵 Starting nostalgia system...');
             
-            // Update display
+            // Update display only - don't auto-play
             this.updateDisplay();
             
-            // Start playing
-            this.playNextCartoon();
+            // Don't auto-play - wait for user interaction
+            // this.playNextCartoon();
             
-            // Set up auto-advance
+            // Set up auto-advance (but it won't play unless user starts it)
             this.setupAutoAdvance();
         }
 
@@ -132,9 +118,14 @@
             // Update visual display
             container.innerHTML = this.createVisualDisplay(cartoon);
             
-            // Update text
-            text.textContent = `"${cartoon.quote}"`;
-            meta.textContent = `${cartoon.show} - ${cartoon.character}`;
+            // Update text - show instruction if not playing
+            if (!this.isPlaying) {
+                text.textContent = `PRESS PLAY TO START CARTOON NOSTALGIA STREAM`;
+                meta.textContent = `READY: ${cartoon.show} - ${cartoon.character}`;
+            } else {
+                text.textContent = `"${cartoon.quote}"`;
+                meta.textContent = `${cartoon.show} - ${cartoon.character}`;
+            }
             
             // Update waveform
             this.updateWaveform();
@@ -244,16 +235,20 @@
             console.log(`🎵 Playing: ${cartoon.title}`);
 
             try {
-                // Stop current audio
+                // Stop current playback
                 this.stopAudio();
 
-                // Generate synthetic audio for this cartoon
-                this.generateSyntheticAudio(cartoon);
-
-                // Start waveform animation
+                // NO AUDIO - Only visual playback
+                // Start waveform animation for visual feedback only
                 this.startWaveformAnimation();
 
                 this.isPlaying = true;
+
+                // Auto-stop after duration (visual only)
+                this.playbackTimeout = setTimeout(() => {
+                    this.isPlaying = false;
+                    this.stopWaveformAnimation();
+                }, cartoon.duration || 10000);
 
             } catch (error) {
                 console.error('❌ Error playing cartoon:', error);
@@ -261,74 +256,30 @@
             }
         }
 
-        generateSyntheticAudio(cartoon) {
-            if (!this.audioContext) return;
-
-            const oscillator = this.audioContext.createOscillator();
-            const gainNode = this.audioContext.createGain();
-
-            oscillator.connect(gainNode);
-            gainNode.connect(this.analyser);
-            this.analyser.connect(this.audioContext.destination);
-
-            // Generate frequency based on cartoon
-            const frequencies = {
-                "Dexter's Laboratory": 440,
-                "The Powerpuff Girls": 550,
-                "Johnny Bravo": 330,
-                "Courage the Cowardly Dog": 220,
-                "Ed, Edd n Eddy": 660,
-                "Samurai Jack": 880,
-                "Teen Titans": 770,
-                "Adventure Time": 990,
-                "Regular Show": 1100,
-                "Foster's Home for Imaginary Friends": 1320
-            };
-
-            const frequency = frequencies[cartoon.show] || 440;
-            oscillator.frequency.setValueAtTime(frequency, this.audioContext.currentTime);
-            oscillator.type = 'sine';
-            gainNode.gain.setValueAtTime(0.3, this.audioContext.currentTime);
-
-            oscillator.start();
-            this.currentSource = oscillator;
-
-            // Stop after duration
-            setTimeout(() => {
-                if (this.currentSource === oscillator) {
-                    oscillator.stop();
-                    oscillator.disconnect();
-                    this.currentSource = null;
-                    this.isPlaying = false;
-                    this.stopWaveformAnimation();
-                }
-            }, cartoon.duration || 10000);
-        }
-
         startWaveformAnimation() {
             const svg = document.querySelector('#nostalgia-waveform svg path');
             if (!svg) return;
 
+            let time = 0;
             const animate = () => {
-                if (!this.isPlaying || !this.analyser) {
+                if (!this.isPlaying) {
                     this.stopWaveformAnimation();
                     return;
                 }
 
-                this.analyser.getByteTimeDomainData(this.dataArray);
-                
+                // Generate animated waveform without audio
                 let pathData = 'M 0 30';
-                const sliceWidth = 100 / this.dataArray.length;
-                let x = 0;
-
-                for (let i = 0; i < this.dataArray.length; i++) {
-                    const v = this.dataArray[i] / 128.0;
-                    const y = 30 + (v * 20);
+                const points = 50;
+                
+                for (let i = 0; i < points; i++) {
+                    const x = (i / points) * 100;
+                    const amplitude = Math.sin(i * 0.3 + time) * 15 + Math.sin(i * 0.1 + time * 0.5) * 5;
+                    const y = 30 + amplitude;
                     pathData += ` L ${x} ${y}`;
-                    x += sliceWidth;
                 }
                 
                 svg.setAttribute('d', pathData);
+                time += 0.1;
                 this.animationFrameId = requestAnimationFrame(animate);
             };
             
@@ -343,10 +294,10 @@
         }
 
         stopAudio() {
-            if (this.currentSource) {
-                this.currentSource.stop();
-                this.currentSource.disconnect();
-                this.currentSource = null;
+            // Clear any playback timeout
+            if (this.playbackTimeout) {
+                clearTimeout(this.playbackTimeout);
+                this.playbackTimeout = null;
             }
             this.isPlaying = false;
             this.stopWaveformAnimation();
@@ -403,14 +354,14 @@
 
         // Public methods
         play() {
-            if (this.audioContext && this.audioContext.state === 'suspended') {
-                this.audioContext.resume();
-            }
+            this.isPlaying = true;
+            this.updateDisplay(); // Update display to show playing state
             this.playNextCartoon();
         }
 
         pause() {
             this.stopAudio();
+            this.updateDisplay(); // Update display to show paused state
         }
 
         next() {

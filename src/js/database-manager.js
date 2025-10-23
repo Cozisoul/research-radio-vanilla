@@ -133,6 +133,7 @@ class DatabaseManager {
         if (typeof renderJournalEntries === 'function') renderJournalEntries();
         if (typeof renderProjects === 'function') renderProjects();
         if (typeof renderCurrentInput === 'function') renderCurrentInput();
+        if (typeof renderListening === 'function') renderListening();
         
         return true;
       }
